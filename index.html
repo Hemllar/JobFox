@@ -272,8 +272,8 @@
                 <input type="text" id="projectCountry">
             </div>
             <div>
-                <label data-i18n="currency">العملة</label>
-                <input type="text" id="projectCurrency" value="$">
+                <label for="projectCurrency" data-i18n="currency">العملة</label>
+                <select id="projectCurrency" onchange="changeCurrency(this.value)"></select>
             </div>
         </div>
         <button onclick="saveProject()">
@@ -462,6 +462,41 @@
         }
     };
 
+    // Currency list: `value` is what gets stored/displayed next to amounts.
+    const CURRENCIES = [
+        { value: '$',   label: '$ — USD' },
+        { value: '€',   label: '€ — EUR' },
+        { value: '£',   label: '£ — GBP' },
+        { value: '₺',   label: '₺ — TRY' },
+        { value: '₽',   label: '₽ — RUB' },
+        { value: '₴',   label: '₴ — UAH' },
+        { value: 'SAR', label: 'SAR — ر.س' },
+        { value: 'AED', label: 'AED — د.إ' },
+        { value: 'EGP', label: 'EGP — ج.م' },
+        { value: 'KWD', label: 'KWD — د.ك' },
+        { value: 'QAR', label: 'QAR — ر.ق' },
+        { value: 'OMR', label: 'OMR — ر.ع' },
+        { value: 'BHD', label: 'BHD — د.ب' },
+        { value: 'JOD', label: 'JOD — د.أ' },
+        { value: 'IQD', label: 'IQD — د.ع' },
+        { value: 'SYP', label: 'SYP — ل.س' },
+        { value: 'LBP', label: 'LBP — ل.ل' },
+        { value: 'YER', label: 'YER — ر.ي' },
+        { value: 'LYD', label: 'LYD — د.ل' },
+        { value: 'TND', label: 'TND — د.ت' },
+        { value: 'DZD', label: 'DZD — د.ج' },
+        { value: 'MAD', label: 'MAD — د.م' },
+        { value: 'SDG', label: 'SDG — ج.س' },
+        { value: 'PLN', label: 'PLN — zł' },
+        { value: 'GEL', label: 'GEL — ₾' }
+    ];
+
+    function esc(value) {
+        return String(value).replace(/[&<>"']/g, ch => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[ch]));
+    }
+
     const isFirstVisit = !localStorage.getItem('wageApp_data');
 
     let state = JSON.parse(localStorage.getItem('wageApp_data')) || {
@@ -473,6 +508,29 @@
 
     function saveData() {
         localStorage.setItem('wageApp_data', JSON.stringify(state));
+    }
+
+    function populateCurrencies() {
+        const select = document.getElementById('projectCurrency');
+        const current = state.project.currency || '$';
+        const list = CURRENCIES.slice();
+
+        // Keep a custom currency typed in an older version of the app
+        if (!list.some(c => c.value === current)) {
+            list.unshift({ value: current, label: current });
+        }
+
+        select.innerHTML = list
+            .map(c => `<option value="${esc(c.value)}">${esc(c.label)}</option>`)
+            .join('');
+        select.value = current;
+    }
+
+    function changeCurrency(value) {
+        state.project.currency = value || '$';
+        saveData();
+        updateWorkerDropdowns();
+        renderLogs();
     }
 
     function changeLanguage(lang) {
@@ -517,16 +575,21 @@
         const logSelect = document.getElementById('logWorkerSelect');
         const filterSelect = document.getElementById('filterWorker');
         const currentFilter = filterSelect.value;
+        const cur = state.project.currency;
 
-        logSelect.innerHTML = '';
-        filterSelect.innerHTML = `<option value="all">${translations[state.lang].all_workers}</option>`;
+        let logHtml = '';
+        let filterHtml = `<option value="all">${esc(translations[state.lang].all_workers)}</option>`;
 
         state.workers.forEach(w => {
-            const label = `${w.name} (${w.rate} ${state.project.currency} / ${translations[state.lang][w.type]})`;
-            logSelect.innerHTML += `<option value="${w.id}">${label}</option>`;
-            filterSelect.innerHTML += `<option value="${w.id}">${w.name}</option>`;
+            const label = `${w.name} (${w.rate} ${cur} / ${translations[state.lang][w.type]})`;
+            logHtml += `<option value="${esc(w.id)}">${esc(label)}</option>`;
+            filterHtml += `<option value="${esc(w.id)}">${esc(w.name)}</option>`;
         });
+
+        logSelect.innerHTML = logHtml;
+        filterSelect.innerHTML = filterHtml;
         filterSelect.value = currentFilter || 'all';
+        if (filterSelect.value !== (currentFilter || 'all')) filterSelect.value = 'all';
     }
 
     function addWorkLog() {
@@ -541,6 +604,7 @@
         if (diffHours <= 0) return;
 
         const worker = state.workers.find(w => w.id === workerId);
+        if (!worker) return;
         const earned = worker.type === 'hourly' ? (diffHours * worker.rate) : worker.rate;
 
         state.logs.push({
@@ -583,10 +647,11 @@
 
     function renderLogs() {
         const tbody = document.getElementById('logsTableBody');
-        tbody.innerHTML = '';
+        const cur = esc(state.project.currency);
         const filtered = getFilteredLogs();
 
         let totalHours = 0, totalDays = 0, totalWage = 0;
+        let html = '';
 
         filtered.forEach(log => {
             const worker = state.workers.find(w => w.id === log.workerId);
@@ -596,18 +661,19 @@
             totalDays += 1;
             totalWage += log.earned;
 
-            tbody.innerHTML += `
+            html += `
                 <tr>
-                    <td>${worker.name}</td>
-                    <td>${log.start.replace('T', ' ')}</td>
-                    <td>${log.end.replace('T', ' ')}</td>
+                    <td>${esc(worker.name)}</td>
+                    <td>${esc(log.start.replace('T', ' '))}</td>
+                    <td>${esc(log.end.replace('T', ' '))}</td>
                     <td>${log.hours.toFixed(2)}</td>
-                    <td>${log.earned.toFixed(2)} ${state.project.currency}</td>
-                    <td><button class="danger" onclick="deleteLog('${log.id}')">X</button></td>
+                    <td>${log.earned.toFixed(2)} ${cur}</td>
+                    <td><button class="danger" onclick="deleteLog('${esc(log.id)}')">X</button></td>
                 </tr>
             `;
         });
 
+        tbody.innerHTML = html;
         document.getElementById('sumHours').textContent = totalHours.toFixed(1);
         document.getElementById('sumDays').textContent = totalDays;
         document.getElementById('sumWage').textContent = `${totalWage.toFixed(2)} ${state.project.currency}`;
@@ -643,7 +709,7 @@
     function exportToCSV() {
         const rows = buildExportData();
         const csvContent = rows.map(e => e.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(",")).join("\n");
-        const blob = new Blob(["\uFEFF" + csvContent], { type: 'text/csv;charset=utf-8;' });
+        const blob = new Blob(["﻿" + csvContent], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
         const fileName = (state.project.name || "wages_report") + "_" + new Date().toISOString().slice(0,10) + ".csv";
@@ -671,7 +737,7 @@
 
     document.getElementById('projectName').value = state.project.name;
     document.getElementById('projectCountry').value = state.project.country;
-    document.getElementById('projectCurrency').value = state.project.currency;
+    populateCurrencies();
 
     // On first visit only, follow the Telegram user's language if supported
     const tgLang = tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code;
