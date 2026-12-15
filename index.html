@@ -147,7 +147,8 @@
         button:active { transform: scale(.98); }
         button svg { width: 18px; height: 18px; flex-shrink: 0; }
         button.btn-excel { background: var(--success); }
-        button.btn-copy { background: var(--secondary); }
+        button.btn-copy, button.btn-ghost { background: var(--secondary); }
+        button.btn-reset { background: var(--danger); }
         button.danger {
             width: auto;
             min-height: 36px;
@@ -168,6 +169,17 @@
             min-width: 140px;
             font-weight: 700;
         }
+        .inline-add {
+            display: none;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .inline-add input { grid-column: 1 / -1; }
+        .inline-add button { margin-top: 0; }
+        .danger-zone { border-color: color-mix(in srgb, var(--danger) 45%, var(--border)); }
+        .danger-zone h2 { color: var(--danger); }
+        .hint { margin: 0; color: var(--muted); font-size: 0.88rem; }
         .table-wrap {
             margin-top: 16px;
             overflow-x: auto;
@@ -231,6 +243,36 @@
             color: var(--primary);
             font-variant-numeric: tabular-nums;
         }
+        .modal {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: rgba(2, 6, 23, .6);
+        }
+        .modal[hidden] { display: none; }
+        .modal-box {
+            width: 100%;
+            max-width: 420px;
+            padding: 20px;
+            background: var(--card);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+        .modal-box h3 { margin: 0 0 8px; font-size: 1.1rem; color: var(--danger); }
+        .modal-box p { margin: 0; color: var(--muted); }
+        .modal-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 16px;
+        }
+        .modal-actions button { margin-top: 0; }
         @media (max-width: 480px) {
             body { padding: 12px; }
             .card { padding: 16px; }
@@ -264,16 +306,26 @@
         </h2>
         <div class="grid">
             <div>
-                <label data-i18n="project_name">اسم المشروع</label>
+                <label for="projectName" data-i18n="project_name">اسم المشروع</label>
                 <input type="text" id="projectName">
             </div>
             <div>
-                <label data-i18n="country">البلد</label>
-                <input type="text" id="projectCountry">
+                <label for="projectCountry" data-i18n="country">البلد</label>
+                <select id="projectCountry" onchange="onCountrySelect(this)"></select>
+                <div class="inline-add" id="countryAddRow">
+                    <input type="text" id="countryAddInput" maxlength="40" data-i18n-ph="country_ph">
+                    <button type="button" class="btn-small" onclick="confirmAdder('country')" data-i18n="add">إضافة</button>
+                    <button type="button" class="btn-small btn-ghost" onclick="cancelAdder('country')" data-i18n="cancel">إلغاء</button>
+                </div>
             </div>
             <div>
                 <label for="projectCurrency" data-i18n="currency">العملة</label>
-                <select id="projectCurrency" onchange="changeCurrency(this.value)"></select>
+                <select id="projectCurrency" onchange="onCurrencySelect(this)"></select>
+                <div class="inline-add" id="currencyAddRow">
+                    <input type="text" id="currencyAddInput" maxlength="10" data-i18n-ph="currency_ph">
+                    <button type="button" class="btn-small" onclick="confirmAdder('currency')" data-i18n="add">إضافة</button>
+                    <button type="button" class="btn-small btn-ghost" onclick="cancelAdder('currency')" data-i18n="cancel">إلغاء</button>
+                </div>
             </div>
         </div>
         <button onclick="saveProject()">
@@ -404,6 +456,29 @@
             </table>
         </div>
     </div>
+
+    <div class="card danger-zone">
+        <h2>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <span data-i18n="danger_zone">منطقة الخطر</span>
+        </h2>
+        <p class="hint" data-i18n="reset_desc"></p>
+        <button class="btn-reset" onclick="startReset()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.5 15a9 9 0 1 0 2.1-9.4L1 10"/></svg>
+            <span data-i18n="reset_app">إعادة تصفير التطبيق</span>
+        </button>
+    </div>
+</div>
+
+<div class="modal" id="modal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <h3 id="modalTitle"></h3>
+        <p id="modalText"></p>
+        <div class="modal-actions">
+            <button type="button" class="btn-ghost" id="modalCancel"></button>
+            <button type="button" class="btn-reset" id="modalOk"></button>
+        </div>
+    </div>
 </div>
 
 <script>
@@ -419,7 +494,18 @@
             period_week: "هذا الأسبوع", period_month: "هذا الشهر", period_year: "هذه السنة",
             total_hours: "إجمالي الساعات", total_days: "أيام العمل", total_wage: "إجمالي المستحقات",
             duration: "المدة (ساعة)", earned: "المستحق", export_excel: "تصدير ملف Excel / Sheets",
-            copy_numbers: "نسخ للـ Numbers / Sheets", copied_msg: "تم النسخ! يمكنك الآن اللصق (Paste) في Numbers أو Sheets"
+            copy_numbers: "نسخ للـ Numbers / Sheets", copied_msg: "تم النسخ! يمكنك الآن اللصق (Paste) في Numbers أو Sheets",
+            select_country: "— اختر البلد —", add_country_opt: "+ إضافة بلد جديد…", add_currency_opt: "+ إضافة عملة أخرى…",
+            country_ph: "اسم البلد", currency_ph: "رمز العملة (مثال: CHF)", add: "إضافة", cancel: "إلغاء",
+            danger_zone: "منطقة الخطر",
+            reset_desc: "إعادة التطبيق إلى وضعه الأساسي وحذف كل البيانات: العمال والدوامات والمشروع والعملات والبلدان المضافة.",
+            reset_app: "إعادة تصفير التطبيق",
+            warn_title: "تنبيه: حذف كل البيانات",
+            warn_text: "سيتم حذف جميع العمال وسجلات الدوام وإعدادات المشروع. هل تريد المتابعة؟",
+            warn_continue: "متابعة",
+            confirm_title: "تأكيد نهائي",
+            confirm_text: "هل أنت متأكد تماماً؟ لا يمكن التراجع عن هذه الخطوة ولا استرجاع البيانات بعدها.",
+            confirm_yes: "نعم، احذف كل شيء"
         },
         en: {
             app_title: "Worker Wage Tracker", project_settings: "Project Settings", project_name: "Project Name",
@@ -432,7 +518,18 @@
             period_week: "This Week", period_month: "This Month", period_year: "This Year",
             total_hours: "Total Hours", total_days: "Work Days", total_wage: "Total Earned",
             duration: "Duration (hrs)", earned: "Earned", export_excel: "Export Excel / Sheets",
-            copy_numbers: "Copy for Numbers / Sheets", copied_msg: "Copied! You can now Paste into Apple Numbers or Google Sheets"
+            copy_numbers: "Copy for Numbers / Sheets", copied_msg: "Copied! You can now Paste into Apple Numbers or Google Sheets",
+            select_country: "— Select country —", add_country_opt: "+ Add new country…", add_currency_opt: "+ Add other currency…",
+            country_ph: "Country name", currency_ph: "Currency code (e.g. CHF)", add: "Add", cancel: "Cancel",
+            danger_zone: "Danger Zone",
+            reset_desc: "Reset the app to its initial state and delete all data: workers, shifts, project info, and added currencies and countries.",
+            reset_app: "Reset App",
+            warn_title: "Warning: delete all data",
+            warn_text: "All workers, work logs and project settings will be deleted. Do you want to continue?",
+            warn_continue: "Continue",
+            confirm_title: "Final confirmation",
+            confirm_text: "Are you absolutely sure? This cannot be undone and the data cannot be recovered.",
+            confirm_yes: "Yes, delete everything"
         },
         tr: {
             app_title: "İşçi Ücret Takibi", project_settings: "Proje Ayarları", project_name: "Proje Adı",
@@ -445,7 +542,18 @@
             period_week: "Bu Hafta", period_month: "Bu Ay", period_year: "Bu Yıl",
             total_hours: "Toplam Saat", total_days: "Çalışma Günü", total_wage: "Toplam Kazanç",
             duration: "Süre (saat)", earned: "Kazanç", export_excel: "Excel / Sheets Dışa Aktar",
-            copy_numbers: "Numbers / Sheets İçin Kopyala", copied_msg: "Kopyalandı! Şimdi Numbers veya Sheets'e yapıştırabilirsiniz"
+            copy_numbers: "Numbers / Sheets İçin Kopyala", copied_msg: "Kopyalandı! Şimdi Numbers veya Sheets'e yapıştırabilirsiniz",
+            select_country: "— Ülke seçin —", add_country_opt: "+ Yeni ülke ekle…", add_currency_opt: "+ Başka para birimi ekle…",
+            country_ph: "Ülke adı", currency_ph: "Para birimi kodu (örn. CHF)", add: "Ekle", cancel: "İptal",
+            danger_zone: "Tehlikeli Bölge",
+            reset_desc: "Uygulamayı ilk haline döndürür ve tüm verileri siler: işçiler, vardiyalar, proje bilgileri, eklenen para birimleri ve ülkeler.",
+            reset_app: "Uygulamayı Sıfırla",
+            warn_title: "Uyarı: tüm veriler silinecek",
+            warn_text: "Tüm işçiler, çalışma kayıtları ve proje ayarları silinecek. Devam etmek istiyor musunuz?",
+            warn_continue: "Devam",
+            confirm_title: "Son onay",
+            confirm_text: "Kesinlikle emin misiniz? Bu işlem geri alınamaz ve veriler kurtarılamaz.",
+            confirm_yes: "Evet, her şeyi sil"
         },
         ru: {
             app_title: "Учет зарплаты рабочих", project_settings: "Настройки проекта", project_name: "Название проекта",
@@ -458,15 +566,28 @@
             period_week: "Эта неделя", period_month: "Этот месяц", period_year: "Этот год",
             total_hours: "Всего часов", total_days: "Рабочих дней", total_wage: "Итого к выплате",
             duration: "Длительность (ч)", earned: "Сумма", export_excel: "Экспорт в Excel / Sheets",
-            copy_numbers: "Копировать для Numbers / Sheets", copied_msg: "Скопировано! Теперь вставьте в Numbers или Sheets"
+            copy_numbers: "Копировать для Numbers / Sheets", copied_msg: "Скопировано! Теперь вставьте в Numbers или Sheets",
+            select_country: "— Выберите страну —", add_country_opt: "+ Добавить страну…", add_currency_opt: "+ Добавить другую валюту…",
+            country_ph: "Название страны", currency_ph: "Код валюты (напр. CHF)", add: "Добавить", cancel: "Отмена",
+            danger_zone: "Опасная зона",
+            reset_desc: "Вернуть приложение в исходное состояние и удалить все данные: рабочих, смены, данные проекта, добавленные валюты и страны.",
+            reset_app: "Сбросить приложение",
+            warn_title: "Внимание: удаление всех данных",
+            warn_text: "Все рабочие, записи смен и настройки проекта будут удалены. Продолжить?",
+            warn_continue: "Продолжить",
+            confirm_title: "Окончательное подтверждение",
+            confirm_text: "Вы абсолютно уверены? Это действие нельзя отменить, данные восстановить не получится.",
+            confirm_yes: "Да, удалить всё"
         }
     };
 
-    // Currency list: `value` is what gets stored/displayed next to amounts.
+    // Main currencies. `value` is what is stored and shown next to amounts.
     const CURRENCIES = [
         { value: '$',   label: '$ — USD' },
         { value: '€',   label: '€ — EUR' },
         { value: '£',   label: '£ — GBP' },
+        { value: 'A$',  label: 'A$ — AUD' },
+        { value: 'NZ$', label: 'NZ$ — NZD' },
         { value: '₺',   label: '₺ — TRY' },
         { value: '₽',   label: '₽ — RUB' },
         { value: '₴',   label: '₴ — UAH' },
@@ -491,47 +612,187 @@
         { value: 'GEL', label: 'GEL — ₾' }
     ];
 
+    // ISO 3166-1 codes. Names are localized with Intl.DisplayNames.
+    const COUNTRY_CODES = ('AD AE AF AG AI AL AM AO AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BW BY BZ ' +
+        'CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR ' +
+        'GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GT GU GW GY HK HN HR HT HU ID IE IL IM IN IQ IR IS IT JE JM JO JP ' +
+        'KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ ' +
+        'NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PR PS PT PW PY QA RE RO RS RU RW ' +
+        'SA SB SC SD SE SG SI SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TG TH TJ TK TL TM TN TO TR TT TV TW TZ ' +
+        'UA UG US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW').split(' ');
+
+    const ADD_OPTION = '__add__';
+    const STORAGE_KEY = 'wageApp_data';
+    const tg = window.Telegram && window.Telegram.WebApp;
+
     function esc(value) {
         return String(value).replace(/[&<>"']/g, ch => ({
             '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
         }[ch]));
     }
 
-    const isFirstVisit = !localStorage.getItem('wageApp_data');
-
-    let state = JSON.parse(localStorage.getItem('wageApp_data')) || {
-        lang: 'ar',
-        project: { name: '', country: '', currency: '$' },
-        workers: [],
-        logs: []
-    };
-
-    function saveData() {
-        localStorage.setItem('wageApp_data', JSON.stringify(state));
+    function notify(msg) {
+        try {
+            if (tg && tg.showAlert && tg.isVersionAtLeast && tg.isVersionAtLeast('6.2')) {
+                tg.showAlert(msg);
+                return;
+            }
+        } catch (e) { /* fall back to alert */ }
+        alert(msg);
     }
 
-    function populateCurrencies() {
-        const select = document.getElementById('projectCurrency');
-        const current = state.project.currency || '$';
-        const list = CURRENCIES.slice();
+    const isFirstVisit = !localStorage.getItem(STORAGE_KEY);
 
-        // Keep a custom currency typed in an older version of the app
-        if (!list.some(c => c.value === current)) {
-            list.unshift({ value: current, label: current });
+    let state;
+    try {
+        state = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    } catch (e) {
+        state = null;
+    }
+    state = state || { lang: 'ar', project: { name: '', country: '', currency: '$' }, workers: [], logs: [] };
+    state.project = state.project || {};
+    state.project.name = state.project.name || '';
+    state.project.country = state.project.country || '';
+    state.project.currency = state.project.currency || '$';
+    state.workers = state.workers || [];
+    state.logs = state.logs || [];
+    state.customCurrencies = state.customCurrencies || [];
+    state.customCountries = state.customCountries || [];
+
+    function saveData() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    /* ---------- Countries ---------- */
+
+    function regionName(code, lang) {
+        try {
+            const name = new Intl.DisplayNames([lang], { type: 'region' }).of(code);
+            return name || code;
+        } catch (e) {
+            return code;
+        }
+    }
+
+    function countryLabel(value) {
+        if (!value) return '';
+        return COUNTRY_CODES.includes(value) ? regionName(value, state.lang) : value;
+    }
+
+    function populateCountries() {
+        const select = document.getElementById('projectCountry');
+        const t = translations[state.lang];
+        const current = state.project.country;
+
+        // A free-text country saved by an older version becomes a custom country
+        if (current && !COUNTRY_CODES.includes(current) && !state.customCountries.includes(current)) {
+            state.customCountries.push(current);
+            saveData();
         }
 
-        select.innerHTML = list
-            .map(c => `<option value="${esc(c.value)}">${esc(c.label)}</option>`)
-            .join('');
+        const items = COUNTRY_CODES.map(code => ({ value: code, label: regionName(code, state.lang) }))
+            .concat(state.customCountries.map(name => ({ value: name, label: name })))
+            .sort((a, b) => a.label.localeCompare(b.label, state.lang));
+
+        select.innerHTML =
+            `<option value="">${esc(t.select_country)}</option>` +
+            items.map(c => `<option value="${esc(c.value)}">${esc(c.label)}</option>`).join('') +
+            `<option value="${ADD_OPTION}">${esc(t.add_country_opt)}</option>`;
         select.value = current;
     }
 
-    function changeCurrency(value) {
-        state.project.currency = value || '$';
+    function onCountrySelect(sel) {
+        if (sel.value === ADD_OPTION) {
+            openAdder('country');
+            return;
+        }
+        closeAdder('country');
+        state.project.country = sel.value; // remembered for next time
+        saveData();
+    }
+
+    /* ---------- Currencies ---------- */
+
+    function populateCurrencies() {
+        const select = document.getElementById('projectCurrency');
+        const t = translations[state.lang];
+        const current = state.project.currency;
+        const list = CURRENCIES.slice();
+
+        state.customCurrencies.forEach(c => {
+            if (!list.some(x => x.value === c)) list.push({ value: c, label: c });
+        });
+        if (!list.some(x => x.value === current)) list.push({ value: current, label: current });
+
+        select.innerHTML =
+            list.map(c => `<option value="${esc(c.value)}">${esc(c.label)}</option>`).join('') +
+            `<option value="${ADD_OPTION}">${esc(t.add_currency_opt)}</option>`;
+        select.value = current;
+    }
+
+    function onCurrencySelect(sel) {
+        if (sel.value === ADD_OPTION) {
+            openAdder('currency');
+            return;
+        }
+        closeAdder('currency');
+        state.project.currency = sel.value || '$';
         saveData();
         updateWorkerDropdowns();
         renderLogs();
     }
+
+    /* ---------- Inline "add new" rows ---------- */
+
+    function openAdder(kind) {
+        document.getElementById(kind + 'AddRow').style.display = 'grid';
+        const input = document.getElementById(kind + 'AddInput');
+        input.value = '';
+        input.focus();
+    }
+
+    function closeAdder(kind) {
+        document.getElementById(kind + 'AddRow').style.display = 'none';
+        document.getElementById(kind + 'AddInput').value = '';
+    }
+
+    function cancelAdder(kind) {
+        closeAdder(kind);
+        // Put the select back on the value that is actually saved
+        if (kind === 'country') populateCountries(); else populateCurrencies();
+    }
+
+    function confirmAdder(kind) {
+        let value = document.getElementById(kind + 'AddInput').value.trim();
+        if (!value) return;
+
+        if (kind === 'currency') {
+            if (/^[a-z]{2,5}$/i.test(value)) value = value.toUpperCase();
+            const known = CURRENCIES.some(c => c.value === value) || state.customCurrencies.includes(value);
+            if (!known) state.customCurrencies.push(value);
+            state.project.currency = value;
+            closeAdder('currency');
+            populateCurrencies();
+            updateWorkerDropdowns();
+            renderLogs();
+        } else {
+            // If the typed name matches a country already in the list, use it
+            const lower = value.toLowerCase();
+            const match = COUNTRY_CODES.find(code =>
+                code.toLowerCase() === lower || regionName(code, state.lang).toLowerCase() === lower);
+            if (match) {
+                value = match;
+            } else if (!state.customCountries.includes(value)) {
+                state.customCountries.push(value);
+            }
+            state.project.country = value;
+            closeAdder('country');
+            populateCountries();
+        }
+        saveData();
+    }
+
+    /* ---------- Language ---------- */
 
     function changeLanguage(lang) {
         state.lang = lang;
@@ -543,17 +804,23 @@
             const key = el.getAttribute('data-i18n');
             if (translations[lang][key]) el.textContent = translations[lang][key];
         });
+        document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+            const key = el.getAttribute('data-i18n-ph');
+            if (translations[lang][key]) el.placeholder = translations[lang][key];
+        });
         saveData();
+        populateCountries();
+        populateCurrencies();
         updateWorkerDropdowns();
         renderLogs();
     }
 
+    /* ---------- Project / workers / logs ---------- */
+
     function saveProject() {
         state.project.name = document.getElementById('projectName').value;
-        state.project.country = document.getElementById('projectCountry').value;
-        state.project.currency = document.getElementById('projectCurrency').value || '$';
         saveData();
-        alert('✓');
+        notify('✓');
         updateWorkerDropdowns();
         renderLogs();
     }
@@ -574,7 +841,7 @@
     function updateWorkerDropdowns() {
         const logSelect = document.getElementById('logWorkerSelect');
         const filterSelect = document.getElementById('filterWorker');
-        const currentFilter = filterSelect.value;
+        const currentFilter = filterSelect.value || 'all';
         const cur = state.project.currency;
 
         let logHtml = '';
@@ -588,8 +855,8 @@
 
         logSelect.innerHTML = logHtml;
         filterSelect.innerHTML = filterHtml;
-        filterSelect.value = currentFilter || 'all';
-        if (filterSelect.value !== (currentFilter || 'all')) filterSelect.value = 'all';
+        filterSelect.value = currentFilter;
+        if (filterSelect.value !== currentFilter) filterSelect.value = 'all';
     }
 
     function addWorkLog() {
@@ -598,23 +865,13 @@
         const end = document.getElementById('endTime').value;
         if (!workerId || !start || !end) return;
 
-        const startDate = new Date(start);
-        const endDate = new Date(end);
-        const diffHours = (endDate - startDate) / (1000 * 60 * 60);
+        const diffHours = (new Date(end) - new Date(start)) / (1000 * 60 * 60);
         if (diffHours <= 0) return;
+        if (!state.workers.some(w => w.id === workerId)) return;
 
-        const worker = state.workers.find(w => w.id === workerId);
-        if (!worker) return;
-        const earned = worker.type === 'hourly' ? (diffHours * worker.rate) : worker.rate;
-
-        state.logs.push({
-            id: Date.now().toString(),
-            workerId,
-            start,
-            end,
-            hours: diffHours,
-            earned
-        });
+        // Earnings are calculated when displayed (see computeRows), so they
+        // always follow the "daily wage counts once per day" rule.
+        state.logs.push({ id: Date.now().toString(), workerId, start, end, hours: diffHours });
         saveData();
         renderLogs();
     }
@@ -629,37 +886,58 @@
         const filterW = document.getElementById('filterWorker').value;
         const filterP = document.getElementById('filterPeriod').value;
         const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const weekAgo = new Date(today);
+        weekAgo.setDate(weekAgo.getDate() - 7);
 
         return state.logs.filter(log => {
             if (filterW !== 'all' && log.workerId !== filterW) return false;
-            const logDate = new Date(log.start);
-            if (filterP === 'day' && logDate.toDateString() !== now.toDateString()) return false;
-            if (filterP === 'week') {
-                const weekAgo = new Date();
-                weekAgo.setDate(now.getDate() - 7);
-                if (logDate < weekAgo) return false;
-            }
-            if (filterP === 'month' && (logDate.getMonth() !== now.getMonth() || logDate.getFullYear() !== now.getFullYear())) return false;
-            if (filterP === 'year' && logDate.getFullYear() !== now.getFullYear()) return false;
+            const logDay = new Date(log.start.substring(0, 10) + 'T00:00');
+            if (filterP === 'day' && logDay.getTime() !== today.getTime()) return false;
+            if (filterP === 'week' && logDay < weekAgo) return false;
+            if (filterP === 'month' && (logDay.getMonth() !== now.getMonth() || logDay.getFullYear() !== now.getFullYear())) return false;
+            if (filterP === 'year' && logDay.getFullYear() !== now.getFullYear()) return false;
             return true;
         });
+    }
+
+    // Hourly workers: hours x rate for every shift.
+    // Daily workers: the daily rate is counted ONCE per worker per calendar day
+    // (the date the shift starts), however many shifts are logged that day.
+    function computeRows(logs) {
+        const sorted = logs.slice().sort((a, b) => a.start.localeCompare(b.start));
+        const seen = new Set();
+        const rows = [];
+
+        sorted.forEach(log => {
+            const worker = state.workers.find(w => w.id === log.workerId);
+            if (!worker) return;
+
+            const key = worker.id + '|' + log.start.substring(0, 10);
+            const firstOfDay = !seen.has(key);
+            seen.add(key);
+
+            const earned = worker.type === 'daily'
+                ? (firstOfDay ? worker.rate : 0)
+                : log.hours * worker.rate;
+
+            rows.push({ log, worker, earned, countedDay: worker.type === 'daily' && !firstOfDay });
+        });
+
+        return { rows, days: seen.size };
     }
 
     function renderLogs() {
         const tbody = document.getElementById('logsTableBody');
         const cur = esc(state.project.currency);
-        const filtered = getFilteredLogs();
+        const { rows, days } = computeRows(getFilteredLogs());
 
-        let totalHours = 0, totalDays = 0, totalWage = 0;
+        let totalHours = 0, totalWage = 0;
         let html = '';
 
-        filtered.forEach(log => {
-            const worker = state.workers.find(w => w.id === log.workerId);
-            if (!worker) return;
-
+        rows.forEach(({ log, worker, earned, countedDay }) => {
             totalHours += log.hours;
-            totalDays += 1;
-            totalWage += log.earned;
+            totalWage += earned;
 
             html += `
                 <tr>
@@ -667,7 +945,7 @@
                     <td>${esc(log.start.replace('T', ' '))}</td>
                     <td>${esc(log.end.replace('T', ' '))}</td>
                     <td>${log.hours.toFixed(2)}</td>
-                    <td>${log.earned.toFixed(2)} ${cur}</td>
+                    <td>${countedDay ? '—' : earned.toFixed(2) + ' ' + cur}</td>
                     <td><button class="danger" onclick="deleteLog('${esc(log.id)}')">X</button></td>
                 </tr>
             `;
@@ -675,33 +953,32 @@
 
         tbody.innerHTML = html;
         document.getElementById('sumHours').textContent = totalHours.toFixed(1);
-        document.getElementById('sumDays').textContent = totalDays;
+        document.getElementById('sumDays').textContent = days;
         document.getElementById('sumWage').textContent = `${totalWage.toFixed(2)} ${state.project.currency}`;
     }
 
+    /* ---------- Export ---------- */
+
     function buildExportData() {
         const t = translations[state.lang];
-        const filtered = getFilteredLogs();
+        const { rows: logRows } = computeRows(getFilteredLogs());
         const rows = [];
 
         if (state.project.name || state.project.country) {
-            rows.push([`${t.project_name}: ${state.project.name}`, `${t.country}: ${state.project.country}`]);
+            rows.push([`${t.project_name}: ${state.project.name}`, `${t.country}: ${countryLabel(state.project.country)}`]);
             rows.push([]);
         }
 
         rows.push([t.worker_name, t.start_time, t.end_time, t.duration, `${t.earned} (${state.project.currency})`]);
 
-        filtered.forEach(log => {
-            const worker = state.workers.find(w => w.id === log.workerId);
-            if (worker) {
-                rows.push([
-                    worker.name,
-                    log.start.replace('T', ' '),
-                    log.end.replace('T', ' '),
-                    log.hours.toFixed(2),
-                    log.earned.toFixed(2)
-                ]);
-            }
+        logRows.forEach(({ log, worker, earned }) => {
+            rows.push([
+                worker.name,
+                log.start.replace('T', ' '),
+                log.end.replace('T', ' '),
+                log.hours.toFixed(2),
+                earned.toFixed(2)
+            ]);
         });
         return rows;
     }
@@ -712,7 +989,7 @@
         const blob = new Blob(["﻿" + csvContent], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
-        const fileName = (state.project.name || "wages_report") + "_" + new Date().toISOString().slice(0,10) + ".csv";
+        const fileName = (state.project.name || "wages_report") + "_" + new Date().toISOString().slice(0, 10) + ".csv";
         link.setAttribute("href", url);
         link.setAttribute("download", fileName);
         document.body.appendChild(link);
@@ -723,21 +1000,85 @@
     function copyForNumbers() {
         const rows = buildExportData();
         const tsvContent = rows.map(e => e.join("\t")).join("\n");
-        navigator.clipboard.writeText(tsvContent).then(() => {
-            alert(translations[state.lang].copied_msg);
+        const done = () => notify(translations[state.lang].copied_msg);
+
+        const fallback = () => {
+            const ta = document.createElement('textarea');
+            ta.value = tsvContent;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); done(); } catch (e) { /* nothing more to try */ }
+            document.body.removeChild(ta);
+        };
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(tsvContent).then(done, fallback);
+        } else {
+            fallback();
+        }
+    }
+
+    /* ---------- Reset (two confirmations) ---------- */
+
+    function showModal({ title, text, okLabel, onOk }) {
+        const t = translations[state.lang];
+        const modal = document.getElementById('modal');
+        document.getElementById('modalTitle').textContent = title;
+        document.getElementById('modalText').textContent = text;
+        document.getElementById('modalCancel').textContent = t.cancel;
+        const ok = document.getElementById('modalOk');
+        ok.textContent = okLabel;
+        ok.onclick = () => { hideModal(); onOk(); };
+        document.getElementById('modalCancel').onclick = hideModal;
+        modal.hidden = false;
+    }
+
+    function hideModal() {
+        document.getElementById('modal').hidden = true;
+    }
+
+    function startReset() {
+        const t = translations[state.lang];
+        showModal({
+            title: t.warn_title,
+            text: t.warn_text,
+            okLabel: t.warn_continue,
+            onOk: () => showModal({
+                title: t.confirm_title,
+                text: t.confirm_text,
+                okLabel: t.confirm_yes,
+                onOk: resetApp
+            })
         });
     }
 
-    // Telegram Mini App initialization
-    const tg = window.Telegram && window.Telegram.WebApp;
+    function resetApp() {
+        localStorage.removeItem(STORAGE_KEY);
+        location.reload();
+    }
+
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') hideModal();
+    });
+    document.getElementById('modal').addEventListener('click', e => {
+        if (e.target.id === 'modal') hideModal();
+    });
+
+    /* ---------- Init ---------- */
+
     if (tg) {
         tg.ready();
         tg.expand();
     }
 
-    document.getElementById('projectName').value = state.project.name;
-    document.getElementById('projectCountry').value = state.project.country;
-    populateCurrencies();
+    const nameInput = document.getElementById('projectName');
+    nameInput.value = state.project.name;
+    nameInput.addEventListener('change', () => {
+        state.project.name = nameInput.value;
+        saveData();
+    });
 
     // On first visit only, follow the Telegram user's language if supported
     const tgLang = tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code;
