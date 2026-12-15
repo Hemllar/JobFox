@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <title>إدارة أجور العمال | Worker Wage Tracker</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --success: #10b981;
+            --secondary: #475569;
+            --danger: #ef4444;
+            --bg: #f4f6fb;
+            --card: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --thead: #f1f5f9;
+            --summary-bg: #eff6ff;
+            --radius: 16px;
+            --shadow: 0 1px 2px rgba(15, 23, 42, .05), 0 6px 18px rgba(15, 23, 42, .06);
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --primary: #60a5fa;
+                --primary-hover: #3b82f6;
+                --success: #34d399;
+                --secondary: #94a3b8;
+                --danger: #f87171;
+                --bg: #0b1120;
+                --card: #111827;
+                --text: #e5e7eb;
+                --muted: #94a3b8;
+                --border: #1f2937;
+                --thead: #0f172a;
+                --summary-bg: #0f1f3a;
+                --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 24px rgba(0, 0, 0, .35);
+            }
+        }
+        * {
+            box-sizing: border-box;
+            font-family: "Segoe UI", system-ui, -apple-system, "Noto Sans Arabic", "Noto Sans", sans-serif;
+        }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 16px;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+        .container { max-width: 900px; margin: 0 auto; }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        header h1 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+        .title-icon {
+            width: 40px;
+            height: 40px;
+            padding: 9px;
+            border-radius: 12px;
+            background: var(--primary);
+            color: #fff;
+            flex-shrink: 0;
+        }
+        .icon { width: 18px; height: 18px; flex-shrink: 0; }
+        .card {
+            background: var(--card);
+            padding: 20px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+        }
+        h2 {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0 0 16px;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 14px;
+        }
+        label {
+            display: block;
+            font-size: 0.85rem;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: var(--muted);
+        }
+        input, select {
+            width: 100%;
+            min-height: 44px;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            font-size: 0.95rem;
+            background: var(--bg);
+            color: var(--text);
+            transition: border-color .2s, box-shadow .2s;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 25%, transparent);
+        }
+        button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            min-height: 44px;
+            margin-top: 12px;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 12px;
+            background: var(--primary);
+            color: #fff;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform .1s, opacity .2s, background .2s;
+        }
+        button:hover { opacity: .92; }
+        button:active { transform: scale(.98); }
+        button svg { width: 18px; height: 18px; flex-shrink: 0; }
+        button.btn-excel { background: var(--success); }
+        button.btn-copy { background: var(--secondary); }
+        button.danger {
+            width: auto;
+            min-height: 36px;
+            margin: 0;
+            padding: 6px 12px;
+            background: var(--danger);
+            font-size: 0.85rem;
+        }
+        .export-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 16px;
+        }
+        .export-actions button { margin-top: 0; }
+        .lang-select {
+            width: auto;
+            min-width: 140px;
+            font-weight: 700;
+        }
+        .table-wrap {
+            margin-top: 16px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+        }
+        table {
+            width: 100%;
+            min-width: 560px;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+        th, td {
+            padding: 12px;
+            text-align: start;
+            white-space: nowrap;
+            border-bottom: 1px solid var(--border);
+        }
+        th {
+            position: sticky;
+            top: 0;
+            background: var(--thead);
+            color: var(--muted);
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+        tbody tr:last-child td { border-bottom: none; }
+        tbody tr:hover td { background: var(--summary-bg); }
+        .summary-box {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-top: 16px;
+        }
+        .summary-item {
+            padding: 16px;
+            border-radius: var(--radius);
+            background: var(--summary-bg);
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+        .summary-item svg {
+            width: 22px;
+            height: 22px;
+            color: var(--primary);
+            margin-bottom: 6px;
+        }
+        .summary-item small {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--muted);
+        }
+        .summary-item span {
+            display: block;
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: var(--primary);
+            font-variant-numeric: tabular-nums;
+        }
+        @media (max-width: 480px) {
+            body { padding: 12px; }
+            .card { padding: 16px; }
+            .export-actions { grid-template-columns: 1fr; }
+            header h1 { font-size: 1.25rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>
+            <span class="title-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            </span>
+            <span id="app-title" data-i18n="app_title">نظام إدارة أجور العمال</span>
+        </h1>
+        <select id="lang-switcher" class="lang-select" onchange="changeLanguage(this.value)" aria-label="Language">
+            <option value="ar">العربية</option>
+            <option value="en">English</option>
+            <option value="tr">Türkçe</option>
+            <option value="ru">Русский</option>
+        </select>
+    </header>
+
+    <div class="card">
+        <h2>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+            <span data-i18n="project_settings">إعدادات المشروع</span>
+        </h2>
+        <div class="grid">
+            <div>
+                <label data-i18n="project_name">اسم المشروع</label>
+                <input type="text" id="projectName">
+            </div>
+            <div>
+                <label data-i18n="country">البلد</label>
+                <input type="text" id="projectCountry">
+            </div>
+            <div>
+                <label data-i18n="currency">العملة</label>
+                <input type="text" id="projectCurrency" value="$">
+            </div>
+        </div>
+        <button onclick="saveProject()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            <span data-i18n="save_project">حفظ بيانات المشروع</span>
+        </button>
+    </div>
+
+    <div class="card">
+        <h2>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+            <span data-i18n="add_worker">إضافة عامل جديد</span>
+        </h2>
+        <div class="grid">
+            <div>
+                <label data-i18n="worker_name">اسم العامل</label>
+                <input type="text" id="workerName">
+            </div>
+            <div>
+                <label data-i18n="wage_type">نظام الأجر</label>
+                <select id="wageType">
+                    <option value="hourly" data-i18n="hourly">بالساعة</option>
+                    <option value="daily" data-i18n="daily">باليوم</option>
+                </select>
+            </div>
+            <div>
+                <label data-i18n="wage_rate">قيمة الأجر</label>
+                <input type="number" id="wageRate" min="0" step="0.5">
+            </div>
+        </div>
+        <button onclick="addWorker()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span data-i18n="btn_add_worker">إضافة العامل</span>
+        </button>
+    </div>
+
+    <div class="card">
+        <h2>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span data-i18n="log_work">تسجيل دوام عمل</span>
+        </h2>
+        <div class="grid">
+            <div>
+                <label data-i18n="select_worker">اختر العامل</label>
+                <select id="logWorkerSelect"></select>
+            </div>
+            <div>
+                <label data-i18n="start_time">تاريخ ووقت البدء</label>
+                <input type="datetime-local" id="startTime">
+            </div>
+            <div>
+                <label data-i18n="end_time">تاريخ ووقت الانتهاء</label>
+                <input type="datetime-local" id="endTime">
+            </div>
+        </div>
+        <button onclick="addWorkLog()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            <span data-i18n="btn_log_work">تسجيل الدوام</span>
+        </button>
+    </div>
+
+    <div class="card">
+        <h2>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+            <span data-i18n="reports">التقارير والفرز</span>
+        </h2>
+        <div class="grid">
+            <div>
+                <label data-i18n="filter_worker">فرز حسب العامل</label>
+                <select id="filterWorker" onchange="renderLogs()">
+                    <option value="all" data-i18n="all_workers">جميع العمال</option>
+                </select>
+            </div>
+            <div>
+                <label data-i18n="filter_period">الفترة الزمنية</label>
+                <select id="filterPeriod" onchange="renderLogs()">
+                    <option value="all" data-i18n="period_all">الكل</option>
+                    <option value="day" data-i18n="period_day">اليوم</option>
+                    <option value="week" data-i18n="period_week">هذا الأسبوع</option>
+                    <option value="month" data-i18n="period_month">هذا الشهر</option>
+                    <option value="year" data-i18n="period_year">هذه السنة</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="summary-box">
+            <div class="summary-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <small data-i18n="total_hours">إجمالي الساعات</small>
+                <span id="sumHours">0</span>
+            </div>
+            <div class="summary-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <small data-i18n="total_days">أيام العمل</small>
+                <span id="sumDays">0</span>
+            </div>
+            <div class="summary-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                <small data-i18n="total_wage">إجمالي المستحقات</small>
+                <span id="sumWage">0</span>
+            </div>
+        </div>
+
+        <div class="export-actions">
+            <button class="btn-excel" onclick="exportToCSV()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span data-i18n="export_excel">تصدير ملف Excel / Sheets</span>
+            </button>
+            <button class="btn-copy" onclick="copyForNumbers()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span data-i18n="copy_numbers">نسخ للـ Numbers / Sheets</span>
+            </button>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th data-i18n="worker_name">العامل</th>
+                        <th data-i18n="start_time">البدء</th>
+                        <th data-i18n="end_time">الانتهاء</th>
+                        <th data-i18n="duration">المدة (ساعة)</th>
+                        <th data-i18n="earned">المستحق</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody id="logsTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    const translations = {
+        ar: {
+            app_title: "نظام إدارة أجور العمال", project_settings: "إعدادات المشروع", project_name: "اسم المشروع",
+            country: "البلد", currency: "العملة", save_project: "حفظ بيانات المشروع", add_worker: "إضافة عامل جديد",
+            worker_name: "اسم العامل", wage_type: "نظام الأجر", hourly: "بالساعة", daily: "باليوم",
+            wage_rate: "قيمة الأجر", btn_add_worker: "إضافة العامل", log_work: "تسجيل دوام عمل",
+            select_worker: "اختر العامل", start_time: "تاريخ ووقت البدء", end_time: "تاريخ ووقت الانتهاء",
+            btn_log_work: "تسجيل الدوام", reports: "التقارير والفرز", filter_worker: "فرز حسب العامل",
+            all_workers: "جميع العمال", filter_period: "الفترة الزمنية", period_all: "الكل", period_day: "اليوم",
+            period_week: "هذا الأسبوع", period_month: "هذا الشهر", period_year: "هذه السنة",
+            total_hours: "إجمالي الساعات", total_days: "أيام العمل", total_wage: "إجمالي المستحقات",
+            duration: "المدة (ساعة)", earned: "المستحق", export_excel: "تصدير ملف Excel / Sheets",
+            copy_numbers: "نسخ للـ Numbers / Sheets", copied_msg: "تم النسخ! يمكنك الآن اللصق (Paste) في Numbers أو Sheets"
+        },
+        en: {
+            app_title: "Worker Wage Tracker", project_settings: "Project Settings", project_name: "Project Name",
+            country: "Country", currency: "Currency", save_project: "Save Project Info", add_worker: "Add New Worker",
+            worker_name: "Worker Name", wage_type: "Wage Type", hourly: "Hourly", daily: "Daily",
+            wage_rate: "Wage Rate", btn_add_worker: "Add Worker", log_work: "Log Work Shift",
+            select_worker: "Select Worker", start_time: "Start Date & Time", end_time: "End Date & Time",
+            btn_log_work: "Save Shift", reports: "Reports & Filtering", filter_worker: "Filter by Worker",
+            all_workers: "All Workers", filter_period: "Time Period", period_all: "All Time", period_day: "Today",
+            period_week: "This Week", period_month: "This Month", period_year: "This Year",
+            total_hours: "Total Hours", total_days: "Work Days", total_wage: "Total Earned",
+            duration: "Duration (hrs)", earned: "Earned", export_excel: "Export Excel / Sheets",
+            copy_numbers: "Copy for Numbers / Sheets", copied_msg: "Copied! You can now Paste into Apple Numbers or Google Sheets"
+        },
+        tr: {
+            app_title: "İşçi Ücret Takibi", project_settings: "Proje Ayarları", project_name: "Proje Adı",
+            country: "Ülke", currency: "Para Birimi", save_project: "Projeyi Kaydet", add_worker: "Yeni İşçi Ekle",
+            worker_name: "İşçi Adı", wage_type: "Ücret Türü", hourly: "Saatlik", daily: "Günlük",
+            wage_rate: "Ücret Tutarı", btn_add_worker: "İşçi Ekle", log_work: "Çalışma Kaydı",
+            select_worker: "İşçi Seç", start_time: "Başlangıç Tarihi/Saati", end_time: "Bitiş Tarihi/Saati",
+            btn_log_work: "Kaydet", reports: "Raporlar ve Filtreleme", filter_worker: "İşçiye Göre Filtrele",
+            all_workers: "Tüm İşçiler", filter_period: "Zaman Aralığı", period_all: "Tümü", period_day: "Bugün",
+            period_week: "Bu Hafta", period_month: "Bu Ay", period_year: "Bu Yıl",
+            total_hours: "Toplam Saat", total_days: "Çalışma Günü", total_wage: "Toplam Kazanç",
+            duration: "Süre (saat)", earned: "Kazanç", export_excel: "Excel / Sheets Dışa Aktar",
+            copy_numbers: "Numbers / Sheets İçin Kopyala", copied_msg: "Kopyalandı! Şimdi Numbers veya Sheets'e yapıştırabilirsiniz"
+        },
+        ru: {
+            app_title: "Учет зарплаты рабочих", project_settings: "Настройки проекта", project_name: "Название проекта",
+            country: "Страна", currency: "Валюта", save_project: "Сохранить проект", add_worker: "Добавить рабочего",
+            worker_name: "Имя рабочего", wage_type: "Тип оплаты", hourly: "Почасовая", daily: "Подённая",
+            wage_rate: "Ставка", btn_add_worker: "Добавить", log_work: "Учет рабочего времени",
+            select_worker: "Выберите рабочего", start_time: "Дата и время начала", end_time: "Дата и время окончания",
+            btn_log_work: "Сохранить смену", reports: "Отчеты и фильтрация", filter_worker: "Фильтр по рабочему",
+            all_workers: "Все рабочие", filter_period: "Период", period_all: "За все время", period_day: "Сегодня",
+            period_week: "Эта неделя", period_month: "Этот месяц", period_year: "Этот год",
+            total_hours: "Всего часов", total_days: "Рабочих дней", total_wage: "Итого к выплате",
+            duration: "Длительность (ч)", earned: "Сумма", export_excel: "Экспорт в Excel / Sheets",
+            copy_numbers: "Копировать для Numbers / Sheets", copied_msg: "Скопировано! Теперь вставьте в Numbers или Sheets"
+        }
+    };
+
+    const isFirstVisit = !localStorage.getItem('wageApp_data');
+
+    let state = JSON.parse(localStorage.getItem('wageApp_data')) || {
+        lang: 'ar',
+        project: { name: '', country: '', currency: '$' },
+        workers: [],
+        logs: []
+    };
+
+    function saveData() {
+        localStorage.setItem('wageApp_data', JSON.stringify(state));
+    }
+
+    function changeLanguage(lang) {
+        state.lang = lang;
+        document.documentElement.lang = lang;
+        document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+        document.getElementById('lang-switcher').value = lang;
+
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+            const key = el.getAttribute('data-i18n');
+            if (translations[lang][key]) el.textContent = translations[lang][key];
+        });
+        saveData();
+        updateWorkerDropdowns();
+        renderLogs();
+    }
+
+    function saveProject() {
+        state.project.name = document.getElementById('projectName').value;
+        state.project.country = document.getElementById('projectCountry').value;
+        state.project.currency = document.getElementById('projectCurrency').value || '$';
+        saveData();
+        alert('✓');
+        updateWorkerDropdowns();
+        renderLogs();
+    }
+
+    function addWorker() {
+        const name = document.getElementById('workerName').value.trim();
+        const type = document.getElementById('wageType').value;
+        const rate = parseFloat(document.getElementById('wageRate').value);
+        if (!name || isNaN(rate)) return;
+
+        state.workers.push({ id: Date.now().toString(), name, type, rate });
+        document.getElementById('workerName').value = '';
+        document.getElementById('wageRate').value = '';
+        saveData();
+        updateWorkerDropdowns();
+    }
+
+    function updateWorkerDropdowns() {
+        const logSelect = document.getElementById('logWorkerSelect');
+        const filterSelect = document.getElementById('filterWorker');
+        const currentFilter = filterSelect.value;
+
+        logSelect.innerHTML = '';
+        filterSelect.innerHTML = `<option value="all">${translations[state.lang].all_workers}</option>`;
+
+        state.workers.forEach(w => {
+            const label = `${w.name} (${w.rate} ${state.project.currency} / ${translations[state.lang][w.type]})`;
+            logSelect.innerHTML += `<option value="${w.id}">${label}</option>`;
+            filterSelect.innerHTML += `<option value="${w.id}">${w.name}</option>`;
+        });
+        filterSelect.value = currentFilter || 'all';
+    }
+
+    function addWorkLog() {
+        const workerId = document.getElementById('logWorkerSelect').value;
+        const start = document.getElementById('startTime').value;
+        const end = document.getElementById('endTime').value;
+        if (!workerId || !start || !end) return;
+
+        const startDate = new Date(start);
+        const endDate = new Date(end);
+        const diffHours = (endDate - startDate) / (1000 * 60 * 60);
+        if (diffHours <= 0) return;
+
+        const worker = state.workers.find(w => w.id === workerId);
+        const earned = worker.type === 'hourly' ? (diffHours * worker.rate) : worker.rate;
+
+        state.logs.push({
+            id: Date.now().toString(),
+            workerId,
+            start,
+            end,
+            hours: diffHours,
+            earned
+        });
+        saveData();
+        renderLogs();
+    }
+
+    function deleteLog(id) {
+        state.logs = state.logs.filter(l => l.id !== id);
+        saveData();
+        renderLogs();
+    }
+
+    function getFilteredLogs() {
+        const filterW = document.getElementById('filterWorker').value;
+        const filterP = document.getElementById('filterPeriod').value;
+        const now = new Date();
+
+        return state.logs.filter(log => {
+            if (filterW !== 'all' && log.workerId !== filterW) return false;
+            const logDate = new Date(log.start);
+            if (filterP === 'day' && logDate.toDateString() !== now.toDateString()) return false;
+            if (filterP === 'week') {
+                const weekAgo = new Date();
+                weekAgo.setDate(now.getDate() - 7);
+                if (logDate < weekAgo) return false;
+            }
+            if (filterP === 'month' && (logDate.getMonth() !== now.getMonth() || logDate.getFullYear() !== now.getFullYear())) return false;
+            if (filterP === 'year' && logDate.getFullYear() !== now.getFullYear()) return false;
+            return true;
+        });
+    }
+
+    function renderLogs() {
+        const tbody = document.getElementById('logsTableBody');
+        tbody.innerHTML = '';
+        const filtered = getFilteredLogs();
+
+        let totalHours = 0, totalDays = 0, totalWage = 0;
+
+        filtered.forEach(log => {
+            const worker = state.workers.find(w => w.id === log.workerId);
+            if (!worker) return;
+
+            totalHours += log.hours;
+            totalDays += 1;
+            totalWage += log.earned;
+
+            tbody.innerHTML += `
+                <tr>
+                    <td>${worker.name}</td>
+                    <td>${log.start.replace('T', ' ')}</td>
+                    <td>${log.end.replace('T', ' ')}</td>
+                    <td>${log.hours.toFixed(2)}</td>
+                    <td>${log.earned.toFixed(2)} ${state.project.currency}</td>
+                    <td><button class="danger" onclick="deleteLog('${log.id}')">X</button></td>
+                </tr>
+            `;
+        });
+
+        document.getElementById('sumHours').textContent = totalHours.toFixed(1);
+        document.getElementById('sumDays').textContent = totalDays;
+        document.getElementById('sumWage').textContent = `${totalWage.toFixed(2)} ${state.project.currency}`;
+    }
+
+    function buildExportData() {
+        const t = translations[state.lang];
+        const filtered = getFilteredLogs();
+        const rows = [];
+
+        if (state.project.name || state.project.country) {
+            rows.push([`${t.project_name}: ${state.project.name}`, `${t.country}: ${state.project.country}`]);
+            rows.push([]);
+        }
+
+        rows.push([t.worker_name, t.start_time, t.end_time, t.duration, `${t.earned} (${state.project.currency})`]);
+
+        filtered.forEach(log => {
+            const worker = state.workers.find(w => w.id === log.workerId);
+            if (worker) {
+                rows.push([
+                    worker.name,
+                    log.start.replace('T', ' '),
+                    log.end.replace('T', ' '),
+                    log.hours.toFixed(2),
+                    log.earned.toFixed(2)
+                ]);
+            }
+        });
+        return rows;
+    }
+
+    function exportToCSV() {
+        const rows = buildExportData();
+        const csvContent = rows.map(e => e.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(",")).join("\n");
+        const blob = new Blob(["\uFEFF" + csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        const fileName = (state.project.name || "wages_report") + "_" + new Date().toISOString().slice(0,10) + ".csv";
+        link.setAttribute("href", url);
+        link.setAttribute("download", fileName);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    function copyForNumbers() {
+        const rows = buildExportData();
+        const tsvContent = rows.map(e => e.join("\t")).join("\n");
+        navigator.clipboard.writeText(tsvContent).then(() => {
+            alert(translations[state.lang].copied_msg);
+        });
+    }
+
+    // Telegram Mini App initialization
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+        tg.ready();
+        tg.expand();
+    }
+
+    document.getElementById('projectName').value = state.project.name;
+    document.getElementById('projectCountry').value = state.project.country;
+    document.getElementById('projectCurrency').value = state.project.currency;
+
+    // On first visit only, follow the Telegram user's language if supported
+    const tgLang = tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code;
+    if (isFirstVisit && ['ar', 'en', 'tr', 'ru'].includes(tgLang)) {
+        state.lang = tgLang;
+    }
+
+    changeLanguage(state.lang);
+</script>
+</body>
+</html>
