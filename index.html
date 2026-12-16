@@ -44,6 +44,7 @@
             box-sizing: border-box;
             font-family: "Segoe UI", system-ui, -apple-system, "Noto Sans Arabic", "Noto Sans", sans-serif;
         }
+        [hidden] { display: none !important; }
         body {
             background: var(--bg);
             color: var(--text);
@@ -70,6 +71,10 @@
             font-weight: 800;
             letter-spacing: -0.02em;
         }
+        .header-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .sync { font-size: 0.78rem; font-weight: 700; color: var(--muted); white-space: nowrap; }
+        .sync.ok { color: var(--success); }
+        .sync.err { color: var(--danger); }
         .title-icon {
             width: 40px;
             height: 40px;
@@ -97,11 +102,18 @@
             font-weight: 700;
             color: var(--primary);
         }
+        h3.sub {
+            margin: 22px 0 6px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text);
+        }
         .grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
             gap: 14px;
         }
+        .grid > div { min-width: 0; }
         label {
             display: block;
             font-size: 0.85rem;
@@ -120,6 +132,16 @@
             color: var(--text);
             transition: border-color .2s, box-shadow .2s;
         }
+        /* iOS Safari: date inputs otherwise overflow their card */
+        input[type="datetime-local"], input[type="date"] {
+            display: block;
+            min-width: 0;
+            max-width: 100%;
+            -webkit-appearance: none;
+            appearance: none;
+            text-align: start;
+        }
+        input::-webkit-date-and-time-value { text-align: start; }
         input:focus, select:focus {
             outline: none;
             border-color: var(--primary);
@@ -157,6 +179,14 @@
             background: var(--danger);
             font-size: 0.85rem;
         }
+        .icon-btn {
+            width: 40px;
+            min-height: 40px;
+            margin: 0;
+            padding: 0;
+            background: var(--secondary);
+        }
+        .icon-btn.del { background: var(--danger); }
         .export-actions {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -164,6 +194,7 @@
             margin-top: 16px;
         }
         .export-actions button { margin-top: 0; }
+        .form-actions { display: grid; grid-template-columns: 1fr; gap: 10px; }
         .lang-select {
             width: auto;
             min-width: 140px;
@@ -180,8 +211,27 @@
         .danger-zone { border-color: color-mix(in srgb, var(--danger) 45%, var(--border)); }
         .danger-zone h2 { color: var(--danger); }
         .hint { margin: 0; color: var(--muted); font-size: 0.88rem; }
+        .num { direction: ltr; unicode-bidi: isolate; display: inline-block; font-variant-numeric: tabular-nums; }
+        .pos { color: var(--success); }
+        .neg { color: var(--danger); }
+
+        .worker-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .worker-row:last-child { border-bottom: none; padding-bottom: 0; }
+        .worker-row:first-child { padding-top: 0; }
+        .worker-info { min-width: 0; }
+        .worker-info strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .worker-info small { color: var(--muted); }
+        .row-actions { display: flex; gap: 8px; flex-shrink: 0; }
+
         .table-wrap {
-            margin-top: 16px;
+            margin-top: 10px;
             overflow-x: auto;
             -webkit-overflow-scrolling: touch;
             border: 1px solid var(--border);
@@ -238,11 +288,41 @@
         }
         .summary-item span {
             display: block;
-            font-size: 1.45rem;
+            direction: ltr;
+            unicode-bidi: isolate;
+            font-size: 1.35rem;
             font-weight: 800;
             color: var(--primary);
             font-variant-numeric: tabular-nums;
         }
+        .summary-item span.neg { color: var(--danger); }
+        .summary-item span.pos { color: var(--success); }
+
+        .wsum {
+            margin-top: 10px;
+            padding: 14px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            background: var(--bg);
+        }
+        .wsum-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .wsum-rem { font-weight: 800; color: var(--primary); }
+        .wsum-rem.neg { color: var(--danger); }
+        .wsum-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+            gap: 10px;
+        }
+        .wsum-grid small { display: block; color: var(--muted); font-size: 0.75rem; font-weight: 600; }
+        .wsum-grid span { font-weight: 700; }
+
         .modal {
             position: fixed;
             inset: 0;
@@ -253,7 +333,6 @@
             padding: 16px;
             background: rgba(2, 6, 23, .6);
         }
-        .modal[hidden] { display: none; }
         .modal-box {
             width: 100%;
             max-width: 420px;
@@ -264,7 +343,8 @@
             border-radius: var(--radius);
             box-shadow: var(--shadow);
         }
-        .modal-box h3 { margin: 0 0 8px; font-size: 1.1rem; color: var(--danger); }
+        .modal-box h3 { margin: 0 0 8px; font-size: 1.1rem; }
+        .modal-box h3.danger-title { color: var(--danger); }
         .modal-box p { margin: 0; color: var(--muted); }
         .modal-actions {
             display: grid;
@@ -291,14 +371,18 @@
             </span>
             <span id="app-title" data-i18n="app_title">نظام إدارة أجور العمال</span>
         </h1>
-        <select id="lang-switcher" class="lang-select" onchange="changeLanguage(this.value)" aria-label="Language">
-            <option value="ar">العربية</option>
-            <option value="en">English</option>
-            <option value="tr">Türkçe</option>
-            <option value="ru">Русский</option>
-        </select>
+        <div class="header-tools">
+            <span id="syncStatus" class="sync" role="status"></span>
+            <select id="lang-switcher" class="lang-select" onchange="changeLanguage(this.value)" aria-label="Language">
+                <option value="ar">العربية</option>
+                <option value="en">English</option>
+                <option value="tr">Türkçe</option>
+                <option value="ru">Русский</option>
+            </select>
+        </div>
     </header>
 
+    <!-- Project settings -->
     <div class="card">
         <h2>
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
@@ -314,8 +398,8 @@
                 <select id="projectCountry" onchange="onCountrySelect(this)"></select>
                 <div class="inline-add" id="countryAddRow">
                     <input type="text" id="countryAddInput" maxlength="40" data-i18n-ph="country_ph">
-                    <button type="button" class="btn-small" onclick="confirmAdder('country')" data-i18n="add">إضافة</button>
-                    <button type="button" class="btn-small btn-ghost" onclick="cancelAdder('country')" data-i18n="cancel">إلغاء</button>
+                    <button type="button" onclick="confirmAdder('country')" data-i18n="add">إضافة</button>
+                    <button type="button" class="btn-ghost" onclick="cancelAdder('country')" data-i18n="cancel">إلغاء</button>
                 </div>
             </div>
             <div>
@@ -323,8 +407,8 @@
                 <select id="projectCurrency" onchange="onCurrencySelect(this)"></select>
                 <div class="inline-add" id="currencyAddRow">
                     <input type="text" id="currencyAddInput" maxlength="10" data-i18n-ph="currency_ph">
-                    <button type="button" class="btn-small" onclick="confirmAdder('currency')" data-i18n="add">إضافة</button>
-                    <button type="button" class="btn-small btn-ghost" onclick="cancelAdder('currency')" data-i18n="cancel">إلغاء</button>
+                    <button type="button" onclick="confirmAdder('currency')" data-i18n="add">إضافة</button>
+                    <button type="button" class="btn-ghost" onclick="cancelAdder('currency')" data-i18n="cancel">إلغاء</button>
                 </div>
             </div>
         </div>
@@ -334,34 +418,50 @@
         </button>
     </div>
 
-    <div class="card">
+    <!-- Add / edit worker -->
+    <div class="card" id="workerFormCard">
         <h2>
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
-            <span data-i18n="add_worker">إضافة عامل جديد</span>
+            <span id="workerFormTitle" data-i18n="add_worker">إضافة عامل جديد</span>
         </h2>
         <div class="grid">
             <div>
-                <label data-i18n="worker_name">اسم العامل</label>
-                <input type="text" id="workerName">
+                <label for="workerName" data-i18n="worker_name">اسم العامل</label>
+                <input type="text" id="workerName" maxlength="60">
             </div>
             <div>
-                <label data-i18n="wage_type">نظام الأجر</label>
+                <label for="wageType" data-i18n="wage_type">نظام الأجر</label>
                 <select id="wageType">
                     <option value="hourly" data-i18n="hourly">بالساعة</option>
                     <option value="daily" data-i18n="daily">باليوم</option>
                 </select>
             </div>
             <div>
-                <label data-i18n="wage_rate">قيمة الأجر</label>
-                <input type="number" id="wageRate" min="0" step="0.5">
+                <label for="wageRate" data-i18n="wage_rate">قيمة الأجر</label>
+                <input type="number" id="wageRate" min="0" step="any" inputmode="decimal">
             </div>
         </div>
-        <button onclick="addWorker()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            <span data-i18n="btn_add_worker">إضافة العامل</span>
-        </button>
+        <div class="form-actions">
+            <button id="workerSubmitBtn" onclick="submitWorker()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <span id="workerSubmitLabel" data-i18n="btn_add_worker">إضافة العامل</span>
+            </button>
+            <button id="workerCancelBtn" class="btn-ghost" onclick="cancelEditWorker()" hidden style="margin-top:0">
+                <span data-i18n="cancel">إلغاء</span>
+            </button>
+        </div>
     </div>
 
+    <!-- Workers list -->
+    <div class="card">
+        <h2>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span data-i18n="workers_list">العمال</span>
+        </h2>
+        <div id="workersList"></div>
+    </div>
+
+    <!-- Log work -->
     <div class="card">
         <h2>
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
@@ -387,6 +487,45 @@
         </button>
     </div>
 
+    <!-- Advances / deductions / bonuses -->
+    <div class="card">
+        <h2>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            <span data-i18n="adjustments">سلف وخصومات ومكافآت</span>
+        </h2>
+        <div class="grid">
+            <div>
+                <label data-i18n="select_worker">اختر العامل</label>
+                <select id="adjWorker"></select>
+            </div>
+            <div>
+                <label data-i18n="adj_type">النوع</label>
+                <select id="adjKind">
+                    <option value="advance" data-i18n="kind_advance">سلفة / دفعة مدفوعة</option>
+                    <option value="deduction" data-i18n="kind_deduction">خصم</option>
+                    <option value="bonus" data-i18n="kind_bonus">مكافأة</option>
+                </select>
+            </div>
+            <div>
+                <label data-i18n="amount">المبلغ</label>
+                <input type="number" id="adjAmount" min="0" step="any" inputmode="decimal">
+            </div>
+            <div>
+                <label data-i18n="date">التاريخ</label>
+                <input type="date" id="adjDate">
+            </div>
+            <div>
+                <label data-i18n="note">ملاحظة (اختياري)</label>
+                <input type="text" id="adjNote" maxlength="80">
+            </div>
+        </div>
+        <button onclick="addAdjustment()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span data-i18n="btn_add_adj">إضافة السجل</span>
+        </button>
+    </div>
+
+    <!-- Reports -->
     <div class="card">
         <h2>
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
@@ -395,13 +534,13 @@
         <div class="grid">
             <div>
                 <label data-i18n="filter_worker">فرز حسب العامل</label>
-                <select id="filterWorker" onchange="renderLogs()">
+                <select id="filterWorker" onchange="renderReports()">
                     <option value="all" data-i18n="all_workers">جميع العمال</option>
                 </select>
             </div>
             <div>
                 <label data-i18n="filter_period">الفترة الزمنية</label>
-                <select id="filterPeriod" onchange="renderLogs()">
+                <select id="filterPeriod" onchange="renderReports()">
                     <option value="all" data-i18n="period_all">الكل</option>
                     <option value="day" data-i18n="period_day">اليوم</option>
                     <option value="week" data-i18n="period_week">هذا الأسبوع</option>
@@ -427,7 +566,20 @@
                 <small data-i18n="total_wage">إجمالي المستحقات</small>
                 <span id="sumWage">0</span>
             </div>
+            <div class="summary-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                <small data-i18n="total_adjust">السلف والتعديلات</small>
+                <span id="sumAdj">0</span>
+            </div>
+            <div class="summary-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg>
+                <small data-i18n="remaining">المتبقي</small>
+                <span id="sumRemaining">0</span>
+            </div>
         </div>
+
+        <h3 class="sub" data-i18n="summary_by_worker">ملخص كل عامل</h3>
+        <div id="workerSummary"></div>
 
         <div class="export-actions">
             <button class="btn-excel" onclick="exportToCSV()">
@@ -440,7 +592,8 @@
             </button>
         </div>
 
-        <div class="table-wrap">
+        <h3 class="sub" data-i18n="shifts_log">سجل الدوامات</h3>
+        <div class="table-wrap" style="margin-top:0">
             <table>
                 <thead>
                     <tr>
@@ -455,8 +608,26 @@
                 <tbody id="logsTableBody"></tbody>
             </table>
         </div>
+
+        <h3 class="sub" data-i18n="payments_log">سجل السلف والتعديلات</h3>
+        <div class="table-wrap" style="margin-top:0">
+            <table style="min-width:520px">
+                <thead>
+                    <tr>
+                        <th data-i18n="worker_name">العامل</th>
+                        <th data-i18n="date">التاريخ</th>
+                        <th data-i18n="adj_type">النوع</th>
+                        <th data-i18n="amount">المبلغ</th>
+                        <th data-i18n="note_short">ملاحظة</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody id="paymentsTableBody"></tbody>
+            </table>
+        </div>
     </div>
 
+    <!-- Danger zone -->
     <div class="card danger-zone">
         <h2>
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
@@ -474,10 +645,7 @@
     <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
         <h3 id="modalTitle"></h3>
         <p id="modalText"></p>
-        <div class="modal-actions">
-            <button type="button" class="btn-ghost" id="modalCancel"></button>
-            <button type="button" class="btn-reset" id="modalOk"></button>
-        </div>
+        <div class="modal-actions" id="modalActions"></div>
     </div>
 </div>
 
@@ -498,14 +666,30 @@
             select_country: "— اختر البلد —", add_country_opt: "+ إضافة بلد جديد…", add_currency_opt: "+ إضافة عملة أخرى…",
             country_ph: "اسم البلد", currency_ph: "رمز العملة (مثال: CHF)", add: "إضافة", cancel: "إلغاء",
             danger_zone: "منطقة الخطر",
-            reset_desc: "إعادة التطبيق إلى وضعه الأساسي وحذف كل البيانات: العمال والدوامات والمشروع والعملات والبلدان المضافة.",
+            reset_desc: "إعادة التطبيق إلى وضعه الأساسي وحذف كل البيانات: العمال والدوامات والسلف والمشروع والعملات والبلدان المضافة، بما في ذلك النسخة المحفوظة في سحابة تيليغرام.",
             reset_app: "إعادة تصفير التطبيق",
             warn_title: "تنبيه: حذف كل البيانات",
-            warn_text: "سيتم حذف جميع العمال وسجلات الدوام وإعدادات المشروع. هل تريد المتابعة؟",
+            warn_text: "سيتم حذف جميع العمال وسجلات الدوام والسلف وإعدادات المشروع. هل تريد المتابعة؟",
             warn_continue: "متابعة",
             confirm_title: "تأكيد نهائي",
             confirm_text: "هل أنت متأكد تماماً؟ لا يمكن التراجع عن هذه الخطوة ولا استرجاع البيانات بعدها.",
-            confirm_yes: "نعم، احذف كل شيء"
+            confirm_yes: "نعم، احذف كل شيء",
+            reset_cloud_fail: "تعذّر مسح نسخة السحابة. تأكد من الاتصال وحاول مجدداً. لم يتم حذف أي شيء.",
+            workers_list: "العمال", no_workers: "لم تتم إضافة عمال بعد", edit: "تعديل", delete: "حذف",
+            edit_worker: "تعديل بيانات العامل", save_changes: "حفظ التعديلات",
+            delete_worker_title: "حذف العامل",
+            delete_worker_text: "سيتم حذف العامل مع كل دوامات عمله وسلفه وخصوماته ومكافآته. لا يمكن التراجع عن ذلك.",
+            rate_change_title: "تغيير الأجر",
+            rate_change_text: "لهذا العامل دوامات مسجلة سابقاً. على أي دوامات تريد تطبيق الأجر الجديد؟",
+            only_future: "الدوامات الجديدة فقط", apply_all: "كل الدوامات (القديمة أيضاً)",
+            adjustments: "سلف وخصومات ومكافآت", adj_type: "النوع", amount: "المبلغ", date: "التاريخ",
+            note: "ملاحظة (اختياري)", note_short: "ملاحظة", btn_add_adj: "إضافة السجل",
+            kind_advance: "سلفة / دفعة مدفوعة", kind_deduction: "خصم", kind_bonus: "مكافأة",
+            s_advance: "سلفة / مدفوع", s_deduction: "خصم", s_bonus: "مكافأة",
+            total_adjust: "السلف والتعديلات", remaining: "المتبقي",
+            summary_by_worker: "ملخص كل عامل", shifts_log: "سجل الدوامات", payments_log: "سجل السلف والتعديلات",
+            sum_bonus: "مكافآت", sum_advance: "سلف / مدفوعات", sum_deduction: "خصومات", no_data: "لا توجد بيانات للفترة المحددة",
+            sync_syncing: "☁ جارٍ المزامنة…", sync_synced: "☁ متزامن", sync_local: "💾 حفظ محلي", sync_error: "⚠ تعذّرت المزامنة"
         },
         en: {
             app_title: "Worker Wage Tracker", project_settings: "Project Settings", project_name: "Project Name",
@@ -522,14 +706,30 @@
             select_country: "— Select country —", add_country_opt: "+ Add new country…", add_currency_opt: "+ Add other currency…",
             country_ph: "Country name", currency_ph: "Currency code (e.g. CHF)", add: "Add", cancel: "Cancel",
             danger_zone: "Danger Zone",
-            reset_desc: "Reset the app to its initial state and delete all data: workers, shifts, project info, and added currencies and countries.",
+            reset_desc: "Reset the app to its initial state and delete all data: workers, shifts, advances, project info, and added currencies and countries, including the copy saved in Telegram cloud.",
             reset_app: "Reset App",
             warn_title: "Warning: delete all data",
-            warn_text: "All workers, work logs and project settings will be deleted. Do you want to continue?",
+            warn_text: "All workers, work logs, advances and project settings will be deleted. Do you want to continue?",
             warn_continue: "Continue",
             confirm_title: "Final confirmation",
             confirm_text: "Are you absolutely sure? This cannot be undone and the data cannot be recovered.",
-            confirm_yes: "Yes, delete everything"
+            confirm_yes: "Yes, delete everything",
+            reset_cloud_fail: "Could not clear the cloud copy. Check your connection and try again. Nothing was deleted.",
+            workers_list: "Workers", no_workers: "No workers added yet", edit: "Edit", delete: "Delete",
+            edit_worker: "Edit Worker", save_changes: "Save Changes",
+            delete_worker_title: "Delete worker",
+            delete_worker_text: "This will delete the worker together with all their shifts, advances, deductions and bonuses. This cannot be undone.",
+            rate_change_title: "Wage change",
+            rate_change_text: "This worker already has logged shifts. Which shifts should the new wage apply to?",
+            only_future: "New shifts only", apply_all: "All shifts (including past)",
+            adjustments: "Advances, Deductions & Bonuses", adj_type: "Type", amount: "Amount", date: "Date",
+            note: "Note (optional)", note_short: "Note", btn_add_adj: "Add Entry",
+            kind_advance: "Advance / Payment made", kind_deduction: "Deduction", kind_bonus: "Bonus",
+            s_advance: "Advance / Paid", s_deduction: "Deduction", s_bonus: "Bonus",
+            total_adjust: "Advances & Adjustments", remaining: "Remaining",
+            summary_by_worker: "Summary by Worker", shifts_log: "Shifts Log", payments_log: "Advances & Adjustments Log",
+            sum_bonus: "Bonuses", sum_advance: "Advances / Paid", sum_deduction: "Deductions", no_data: "No data for the selected period",
+            sync_syncing: "☁ Syncing…", sync_synced: "☁ Synced", sync_local: "💾 Local only", sync_error: "⚠ Sync failed"
         },
         tr: {
             app_title: "İşçi Ücret Takibi", project_settings: "Proje Ayarları", project_name: "Proje Adı",
@@ -546,14 +746,30 @@
             select_country: "— Ülke seçin —", add_country_opt: "+ Yeni ülke ekle…", add_currency_opt: "+ Başka para birimi ekle…",
             country_ph: "Ülke adı", currency_ph: "Para birimi kodu (örn. CHF)", add: "Ekle", cancel: "İptal",
             danger_zone: "Tehlikeli Bölge",
-            reset_desc: "Uygulamayı ilk haline döndürür ve tüm verileri siler: işçiler, vardiyalar, proje bilgileri, eklenen para birimleri ve ülkeler.",
+            reset_desc: "Uygulamayı ilk haline döndürür ve tüm verileri siler: işçiler, vardiyalar, avanslar, proje bilgileri, eklenen para birimleri ve ülkeler; Telegram bulutundaki kopya da dahil.",
             reset_app: "Uygulamayı Sıfırla",
             warn_title: "Uyarı: tüm veriler silinecek",
-            warn_text: "Tüm işçiler, çalışma kayıtları ve proje ayarları silinecek. Devam etmek istiyor musunuz?",
+            warn_text: "Tüm işçiler, çalışma kayıtları, avanslar ve proje ayarları silinecek. Devam etmek istiyor musunuz?",
             warn_continue: "Devam",
             confirm_title: "Son onay",
             confirm_text: "Kesinlikle emin misiniz? Bu işlem geri alınamaz ve veriler kurtarılamaz.",
-            confirm_yes: "Evet, her şeyi sil"
+            confirm_yes: "Evet, her şeyi sil",
+            reset_cloud_fail: "Bulut kopyası silinemedi. Bağlantınızı kontrol edip tekrar deneyin. Hiçbir şey silinmedi.",
+            workers_list: "İşçiler", no_workers: "Henüz işçi eklenmedi", edit: "Düzenle", delete: "Sil",
+            edit_worker: "İşçiyi Düzenle", save_changes: "Değişiklikleri Kaydet",
+            delete_worker_title: "İşçiyi sil",
+            delete_worker_text: "İşçi; tüm vardiyaları, avansları, kesintileri ve primleriyle birlikte silinecek. Bu işlem geri alınamaz.",
+            rate_change_title: "Ücret değişikliği",
+            rate_change_text: "Bu işçinin kayıtlı vardiyaları var. Yeni ücret hangi vardiyalara uygulansın?",
+            only_future: "Yalnızca yeni vardiyalar", apply_all: "Tüm vardiyalar (eskiler dahil)",
+            adjustments: "Avans, Kesinti ve Prim", adj_type: "Tür", amount: "Tutar", date: "Tarih",
+            note: "Not (isteğe bağlı)", note_short: "Not", btn_add_adj: "Kayıt Ekle",
+            kind_advance: "Avans / Yapılan ödeme", kind_deduction: "Kesinti", kind_bonus: "Prim",
+            s_advance: "Avans / Ödenen", s_deduction: "Kesinti", s_bonus: "Prim",
+            total_adjust: "Avans ve Düzeltmeler", remaining: "Kalan",
+            summary_by_worker: "İşçi Bazlı Özet", shifts_log: "Vardiya Kaydı", payments_log: "Avans ve Düzeltme Kaydı",
+            sum_bonus: "Primler", sum_advance: "Avans / Ödenen", sum_deduction: "Kesintiler", no_data: "Seçilen dönem için veri yok",
+            sync_syncing: "☁ Eşitleniyor…", sync_synced: "☁ Eşitlendi", sync_local: "💾 Yalnızca yerel", sync_error: "⚠ Eşitleme başarısız"
         },
         ru: {
             app_title: "Учет зарплаты рабочих", project_settings: "Настройки проекта", project_name: "Название проекта",
@@ -564,20 +780,36 @@
             btn_log_work: "Сохранить смену", reports: "Отчеты и фильтрация", filter_worker: "Фильтр по рабочему",
             all_workers: "Все рабочие", filter_period: "Период", period_all: "За все время", period_day: "Сегодня",
             period_week: "Эта неделя", period_month: "Этот месяц", period_year: "Этот год",
-            total_hours: "Всего часов", total_days: "Рабочих дней", total_wage: "Итого к выплате",
+            total_hours: "Всего часов", total_days: "Рабочих дней", total_wage: "Итого начислено",
             duration: "Длительность (ч)", earned: "Сумма", export_excel: "Экспорт в Excel / Sheets",
             copy_numbers: "Копировать для Numbers / Sheets", copied_msg: "Скопировано! Теперь вставьте в Numbers или Sheets",
             select_country: "— Выберите страну —", add_country_opt: "+ Добавить страну…", add_currency_opt: "+ Добавить другую валюту…",
             country_ph: "Название страны", currency_ph: "Код валюты (напр. CHF)", add: "Добавить", cancel: "Отмена",
             danger_zone: "Опасная зона",
-            reset_desc: "Вернуть приложение в исходное состояние и удалить все данные: рабочих, смены, данные проекта, добавленные валюты и страны.",
+            reset_desc: "Вернуть приложение в исходное состояние и удалить все данные: рабочих, смены, авансы, данные проекта, добавленные валюты и страны, включая копию в облаке Telegram.",
             reset_app: "Сбросить приложение",
             warn_title: "Внимание: удаление всех данных",
-            warn_text: "Все рабочие, записи смен и настройки проекта будут удалены. Продолжить?",
+            warn_text: "Все рабочие, записи смен, авансы и настройки проекта будут удалены. Продолжить?",
             warn_continue: "Продолжить",
             confirm_title: "Окончательное подтверждение",
             confirm_text: "Вы абсолютно уверены? Это действие нельзя отменить, данные восстановить не получится.",
-            confirm_yes: "Да, удалить всё"
+            confirm_yes: "Да, удалить всё",
+            reset_cloud_fail: "Не удалось очистить облачную копию. Проверьте соединение и повторите. Ничего не удалено.",
+            workers_list: "Рабочие", no_workers: "Рабочие ещё не добавлены", edit: "Изменить", delete: "Удалить",
+            edit_worker: "Редактирование рабочего", save_changes: "Сохранить изменения",
+            delete_worker_title: "Удалить рабочего",
+            delete_worker_text: "Рабочий будет удалён вместе со всеми его сменами, авансами, удержаниями и премиями. Это нельзя отменить.",
+            rate_change_title: "Изменение ставки",
+            rate_change_text: "У этого рабочего уже есть записанные смены. К каким сменам применить новую ставку?",
+            only_future: "Только новые смены", apply_all: "Все смены (включая прошлые)",
+            adjustments: "Авансы, удержания и премии", adj_type: "Тип", amount: "Сумма", date: "Дата",
+            note: "Примечание (необязательно)", note_short: "Примечание", btn_add_adj: "Добавить запись",
+            kind_advance: "Аванс / выплата", kind_deduction: "Удержание", kind_bonus: "Премия",
+            s_advance: "Аванс / выплата", s_deduction: "Удержание", s_bonus: "Премия",
+            total_adjust: "Авансы и корректировки", remaining: "Остаток",
+            summary_by_worker: "Сводка по рабочим", shifts_log: "Журнал смен", payments_log: "Журнал авансов и корректировок",
+            sum_bonus: "Премии", sum_advance: "Авансы / выплаты", sum_deduction: "Удержания", no_data: "Нет данных за выбранный период",
+            sync_syncing: "☁ Синхронизация…", sync_synced: "☁ Синхронизировано", sync_local: "💾 Только локально", sync_error: "⚠ Ошибка синхронизации"
         }
     };
 
@@ -623,12 +855,26 @@
 
     const ADD_OPTION = '__add__';
     const STORAGE_KEY = 'wageApp_data';
+    const LANGS = ['ar', 'en', 'tr', 'ru'];
+    const KINDS = ['advance', 'deduction', 'bonus'];
     const tg = window.Telegram && window.Telegram.WebApp;
 
-    function esc(value) {
-        return String(value).replace(/[&<>"']/g, ch => ({
-            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-        }[ch]));
+    const $ = id => document.getElementById(id);
+    const T = key => {
+        const l = translations[state ? state.lang : 'ar'] || translations.ar;
+        return l[key] != null ? l[key] : (translations.en[key] != null ? translations.en[key] : key);
+    };
+    const esc = value => String(value).replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[ch]));
+    const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    const fmt = n => (Math.round(n * 100) / 100).toFixed(2);
+    const money = n => `${fmt(n)} ${state.project.currency}`;
+    const signed = n => (n > 0 ? '+' : n < 0 ? '−' : '') + fmt(Math.abs(n));
+
+    function todayStr() {
+        const d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     }
 
     function notify(msg) {
@@ -641,34 +887,182 @@
         alert(msg);
     }
 
-    const isFirstVisit = !localStorage.getItem(STORAGE_KEY);
+    /* ---------- State ---------- */
 
-    let state;
-    try {
-        state = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    } catch (e) {
-        state = null;
+    let state = null;
+    let editingWorkerId = null;
+    let resetting = false;
+
+    function normalizeState(s) {
+        s = (s && typeof s === 'object') ? s : {};
+        const p = (s.project && typeof s.project === 'object') ? s.project : {};
+        const out = {
+            lang: LANGS.includes(s.lang) ? s.lang : 'ar',
+            project: { name: String(p.name || ''), country: String(p.country || ''), currency: String(p.currency || '$') },
+            workers: [], logs: [], payments: [],
+            customCurrencies: Array.isArray(s.customCurrencies) ? s.customCurrencies.map(String) : [],
+            customCountries: Array.isArray(s.customCountries) ? s.customCountries.map(String) : [],
+            updatedAt: Number(s.updatedAt) || 0
+        };
+
+        (Array.isArray(s.workers) ? s.workers : []).forEach(w => {
+            if (!w || w.id == null) return;
+            out.workers.push({
+                id: String(w.id), name: String(w.name || ''),
+                type: w.type === 'daily' ? 'daily' : 'hourly', rate: Number(w.rate) || 0
+            });
+        });
+
+        (Array.isArray(s.logs) ? s.logs : []).forEach(l => {
+            if (!l || l.id == null || !l.start || !l.end) return;
+            let hours = Number(l.hours);
+            if (!isFinite(hours) || hours <= 0) hours = (new Date(l.end) - new Date(l.start)) / 36e5;
+            if (!isFinite(hours) || hours <= 0) return;
+            out.logs.push({
+                id: String(l.id), workerId: String(l.workerId), start: String(l.start), end: String(l.end), hours,
+                type: l.type ? (l.type === 'daily' ? 'daily' : 'hourly') : null,
+                rate: (l.rate != null && l.rate !== '' && isFinite(Number(l.rate))) ? Number(l.rate) : null
+            });
+        });
+
+        (Array.isArray(s.payments) ? s.payments : []).forEach(p2 => {
+            if (!p2 || p2.id == null) return;
+            out.payments.push({
+                id: String(p2.id), workerId: String(p2.workerId), date: String(p2.date || '').substring(0, 10) || todayStr(),
+                kind: KINDS.includes(p2.kind) ? p2.kind : 'advance', amount: Number(p2.amount) || 0, note: String(p2.note || '')
+            });
+        });
+
+        // A free-text country saved by an older version becomes a custom country
+        const c = out.project.country;
+        if (c && !COUNTRY_CODES.includes(c) && !out.customCountries.includes(c)) out.customCountries.push(c);
+
+        // Data saved before sync existed has no timestamp
+        if (!out.updatedAt && (out.workers.length || out.logs.length || out.payments.length || out.project.name)) {
+            out.updatedAt = Date.now();
+        }
+        return out;
     }
-    state = state || { lang: 'ar', project: { name: '', country: '', currency: '$' }, workers: [], logs: [] };
-    state.project = state.project || {};
-    state.project.name = state.project.name || '';
-    state.project.country = state.project.country || '';
-    state.project.currency = state.project.currency || '$';
-    state.workers = state.workers || [];
-    state.logs = state.logs || [];
-    state.customCurrencies = state.customCurrencies || [];
-    state.customCountries = state.customCountries || [];
 
+    let rawLocal = null;
+    try { rawLocal = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch (e) { rawLocal = null; }
+    const isFirstVisit = !rawLocal;
+    state = normalizeState(rawLocal);
+
+    function persistLocal() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* storage unavailable */ }
+    }
+
+    // Every user change goes through here: stamps the time, saves locally, queues a cloud sync.
     function saveData() {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        state.updatedAt = Date.now();
+        persistLocal();
+        scheduleSync();
+    }
+
+    /* ---------- Telegram cloud sync ---------- */
+
+    const META_KEY = 'wd_meta';
+    const CHUNK = 3000; // Telegram allows 4096 chars per value
+    let syncing = false, syncAgain = false, syncTimer = null, syncStatus = 'local';
+
+    function withTimeout(p, ms) {
+        return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
+    }
+
+    const cloud = {
+        available() {
+            try {
+                return !!(tg && tg.CloudStorage && typeof tg.isVersionAtLeast === 'function' && tg.isVersionAtLeast('6.9'));
+            } catch (e) { return false; }
+        },
+        call(fn, ...args) {
+            return withTimeout(new Promise((resolve, reject) => {
+                tg.CloudStorage[fn](...args, (err, res) => err ? reject(new Error(String(err))) : resolve(res));
+            }), 10000);
+        }
+    };
+
+    function setSyncStatus(s) {
+        if (s) syncStatus = s;
+        const el = $('syncStatus');
+        el.textContent = T('sync_' + syncStatus);
+        el.className = 'sync ' + (syncStatus === 'synced' ? 'ok' : syncStatus === 'error' ? 'err' : '');
+    }
+
+    function scheduleSync() {
+        if (!cloud.available() || resetting) return;
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(cloudSync, 900);
+    }
+
+    async function cloudPull(meta) {
+        const keys = Array.from({ length: meta.n }, (_, i) => `wd_${meta.v}_${i}`);
+        const vals = await cloud.call('getItems', keys);
+        if (keys.some(k => typeof vals[k] !== 'string' || vals[k] === '')) return null;
+        try { return JSON.parse(keys.map(k => vals[k]).join('')); } catch (e) { return null; }
+    }
+
+    async function cloudPush() {
+        const v = state.updatedAt;
+        const json = JSON.stringify(state);
+        const chunks = [];
+        for (let i = 0; i < json.length; i += CHUNK) chunks.push(json.slice(i, i + CHUNK));
+        await Promise.all(chunks.map((c, i) => cloud.call('setItem', `wd_${v}_${i}`, c)));
+        // The meta key is written last, so readers never see a half-written copy
+        await cloud.call('setItem', META_KEY, JSON.stringify({ v, n: chunks.length }));
+        try {
+            const keys = await cloud.call('getKeys');
+            const stale = (keys || []).filter(k => k.startsWith('wd_') && k !== META_KEY && !k.startsWith(`wd_${v}_`));
+            for (let i = 0; i < stale.length; i += 100) await cloud.call('removeItems', stale.slice(i, i + 100));
+        } catch (e) { /* leftovers are harmless and cleaned on the next push */ }
+    }
+
+    function hasData(s) {
+        return s.workers.length || s.logs.length || s.payments.length || s.project.name;
+    }
+
+    function adoptRemote(remote) {
+        state = normalizeState(remote);
+        persistLocal();
+        if (editingWorkerId && !state.workers.some(w => w.id === editingWorkerId)) cancelEditWorker();
+        $('projectName').value = state.project.name;
+        changeLanguage(state.lang, true);
+    }
+
+    // Newest copy wins: compares the local timestamp with the cloud one.
+    async function cloudSync() {
+        if (!cloud.available() || resetting) return;
+        if (syncing) { syncAgain = true; return; }
+        syncing = true;
+        setSyncStatus('syncing');
+        try {
+            let meta = null;
+            const raw = await cloud.call('getItem', META_KEY);
+            if (raw) { try { meta = JSON.parse(raw); } catch (e) { meta = null; } }
+            const localTs = state.updatedAt || 0;
+
+            if (meta && meta.v > localTs) {
+                const remote = await cloudPull(meta);
+                if (remote) adoptRemote(remote);
+                else if (hasData(state)) await cloudPush(); // cloud copy is damaged: restore it from here
+            } else if (meta ? meta.v < localTs : localTs > 0) {
+                await cloudPush();
+            }
+            setSyncStatus('synced');
+        } catch (e) {
+            setSyncStatus('error');
+        } finally {
+            syncing = false;
+            if (syncAgain) { syncAgain = false; scheduleSync(); }
+        }
     }
 
     /* ---------- Countries ---------- */
 
     function regionName(code, lang) {
         try {
-            const name = new Intl.DisplayNames([lang], { type: 'region' }).of(code);
-            return name || code;
+            return new Intl.DisplayNames([lang], { type: 'region' }).of(code) || code;
         } catch (e) {
             return code;
         }
@@ -680,24 +1074,16 @@
     }
 
     function populateCountries() {
-        const select = document.getElementById('projectCountry');
-        const t = translations[state.lang];
+        const select = $('projectCountry');
         const current = state.project.country;
-
-        // A free-text country saved by an older version becomes a custom country
-        if (current && !COUNTRY_CODES.includes(current) && !state.customCountries.includes(current)) {
-            state.customCountries.push(current);
-            saveData();
-        }
-
         const items = COUNTRY_CODES.map(code => ({ value: code, label: regionName(code, state.lang) }))
             .concat(state.customCountries.map(name => ({ value: name, label: name })))
             .sort((a, b) => a.label.localeCompare(b.label, state.lang));
 
         select.innerHTML =
-            `<option value="">${esc(t.select_country)}</option>` +
+            `<option value="">${esc(T('select_country'))}</option>` +
             items.map(c => `<option value="${esc(c.value)}">${esc(c.label)}</option>`).join('') +
-            `<option value="${ADD_OPTION}">${esc(t.add_country_opt)}</option>`;
+            `<option value="${ADD_OPTION}">${esc(T('add_country_opt'))}</option>`;
         select.value = current;
     }
 
@@ -714,8 +1100,7 @@
     /* ---------- Currencies ---------- */
 
     function populateCurrencies() {
-        const select = document.getElementById('projectCurrency');
-        const t = translations[state.lang];
+        const select = $('projectCurrency');
         const current = state.project.currency;
         const list = CURRENCIES.slice();
 
@@ -726,7 +1111,7 @@
 
         select.innerHTML =
             list.map(c => `<option value="${esc(c.value)}">${esc(c.label)}</option>`).join('') +
-            `<option value="${ADD_OPTION}">${esc(t.add_currency_opt)}</option>`;
+            `<option value="${ADD_OPTION}">${esc(T('add_currency_opt'))}</option>`;
         select.value = current;
     }
 
@@ -738,22 +1123,21 @@
         closeAdder('currency');
         state.project.currency = sel.value || '$';
         saveData();
-        updateWorkerDropdowns();
-        renderLogs();
+        refreshAll();
     }
 
     /* ---------- Inline "add new" rows ---------- */
 
     function openAdder(kind) {
-        document.getElementById(kind + 'AddRow').style.display = 'grid';
-        const input = document.getElementById(kind + 'AddInput');
+        $(kind + 'AddRow').style.display = 'grid';
+        const input = $(kind + 'AddInput');
         input.value = '';
         input.focus();
     }
 
     function closeAdder(kind) {
-        document.getElementById(kind + 'AddRow').style.display = 'none';
-        document.getElementById(kind + 'AddInput').value = '';
+        $(kind + 'AddRow').style.display = 'none';
+        $(kind + 'AddInput').value = '';
     }
 
     function cancelAdder(kind) {
@@ -763,7 +1147,7 @@
     }
 
     function confirmAdder(kind) {
-        let value = document.getElementById(kind + 'AddInput').value.trim();
+        let value = $(kind + 'AddInput').value.trim();
         if (!value) return;
 
         if (kind === 'currency') {
@@ -772,9 +1156,8 @@
             if (!known) state.customCurrencies.push(value);
             state.project.currency = value;
             closeAdder('currency');
-            populateCurrencies();
-            updateWorkerDropdowns();
-            renderLogs();
+            saveData();
+            refreshAll();
         } else {
             // If the typed name matches a country already in the list, use it
             const lower = value.toLowerCase();
@@ -787,18 +1170,23 @@
             }
             state.project.country = value;
             closeAdder('country');
+            saveData();
             populateCountries();
         }
-        saveData();
     }
 
     /* ---------- Language ---------- */
 
-    function changeLanguage(lang) {
+    function setI18n(el, key) {
+        el.setAttribute('data-i18n', key);
+        el.textContent = T(key);
+    }
+
+    function changeLanguage(lang, silent) {
         state.lang = lang;
         document.documentElement.lang = lang;
         document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-        document.getElementById('lang-switcher').value = lang;
+        $('lang-switcher').value = lang;
 
         document.querySelectorAll('[data-i18n]').forEach(el => {
             const key = el.getAttribute('data-i18n');
@@ -808,178 +1196,417 @@
             const key = el.getAttribute('data-i18n-ph');
             if (translations[lang][key]) el.placeholder = translations[lang][key];
         });
-        saveData();
+        if (silent) persistLocal(); else saveData();
+        refreshAll();
+    }
+
+    function refreshAll() {
         populateCountries();
         populateCurrencies();
         updateWorkerDropdowns();
-        renderLogs();
+        renderWorkers();
+        renderReports();
+        updateWorkerFormMode();
+        setSyncStatus();
     }
 
-    /* ---------- Project / workers / logs ---------- */
+    /* ---------- Project ---------- */
 
     function saveProject() {
-        state.project.name = document.getElementById('projectName').value;
+        state.project.name = $('projectName').value;
         saveData();
         notify('✓');
-        updateWorkerDropdowns();
-        renderLogs();
+        refreshAll();
     }
 
-    function addWorker() {
-        const name = document.getElementById('workerName').value.trim();
-        const type = document.getElementById('wageType').value;
-        const rate = parseFloat(document.getElementById('wageRate').value);
-        if (!name || isNaN(rate)) return;
+    /* ---------- Workers ---------- */
 
-        state.workers.push({ id: Date.now().toString(), name, type, rate });
-        document.getElementById('workerName').value = '';
-        document.getElementById('wageRate').value = '';
-        saveData();
-        updateWorkerDropdowns();
+    function updateWorkerFormMode() {
+        const editing = !!editingWorkerId;
+        setI18n($('workerFormTitle'), editing ? 'edit_worker' : 'add_worker');
+        setI18n($('workerSubmitLabel'), editing ? 'save_changes' : 'btn_add_worker');
+        $('workerCancelBtn').hidden = !editing;
+    }
+
+    function clearWorkerForm() {
+        $('workerName').value = '';
+        $('wageRate').value = '';
+        $('wageType').value = 'hourly';
+    }
+
+    function startEditWorker(id) {
+        const w = state.workers.find(x => x.id === id);
+        if (!w) return;
+        editingWorkerId = id;
+        $('workerName').value = w.name;
+        $('wageType').value = w.type;
+        $('wageRate').value = w.rate;
+        updateWorkerFormMode();
+        $('workerFormCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        $('workerName').focus({ preventScroll: true });
+    }
+
+    function cancelEditWorker() {
+        editingWorkerId = null;
+        clearWorkerForm();
+        updateWorkerFormMode();
+    }
+
+    function submitWorker() {
+        const name = $('workerName').value.trim();
+        const type = $('wageType').value === 'daily' ? 'daily' : 'hourly';
+        const rate = parseFloat($('wageRate').value);
+        if (!name || isNaN(rate) || rate < 0) return;
+
+        if (!editingWorkerId) {
+            state.workers.push({ id: uid(), name, type, rate });
+            clearWorkerForm();
+            saveData();
+            refreshAll();
+            return;
+        }
+
+        const w = state.workers.find(x => x.id === editingWorkerId);
+        if (!w) { cancelEditWorker(); return; }
+
+        const wageChanged = w.type !== type || w.rate !== rate;
+        const hasLogs = state.logs.some(l => l.workerId === w.id);
+
+        // mode: 'all' re-prices every shift; 'future' keeps past shifts at the old wage
+        const apply = mode => {
+            if (wageChanged && hasLogs) {
+                state.logs.forEach(l => {
+                    if (l.workerId !== w.id) return;
+                    if (mode === 'all') { l.type = type; l.rate = rate; }
+                    else if (l.rate == null) { l.type = w.type; l.rate = w.rate; }
+                });
+            }
+            w.name = name; w.type = type; w.rate = rate;
+            cancelEditWorker();
+            saveData();
+            refreshAll();
+        };
+
+        if (wageChanged && hasLogs) {
+            showModal({
+                title: T('rate_change_title'), text: T('rate_change_text'),
+                buttons: [
+                    { label: T('only_future'), onClick: () => apply('future') },
+                    { label: T('apply_all'), cls: 'btn-excel', onClick: () => apply('all') },
+                    { label: T('cancel'), cls: 'btn-ghost' }
+                ]
+            });
+        } else {
+            apply('future');
+        }
+    }
+
+    function confirmDeleteWorker(id) {
+        const w = state.workers.find(x => x.id === id);
+        if (!w) return;
+        showModal({
+            title: T('delete_worker_title') + ': ' + w.name, text: T('delete_worker_text'), danger: true,
+            buttons: [
+                { label: T('cancel'), cls: 'btn-ghost' },
+                {
+                    label: T('delete'), cls: 'btn-reset',
+                    onClick: () => {
+                        state.workers = state.workers.filter(x => x.id !== id);
+                        state.logs = state.logs.filter(l => l.workerId !== id);
+                        state.payments = state.payments.filter(p => p.workerId !== id);
+                        if (editingWorkerId === id) cancelEditWorker();
+                        saveData();
+                        refreshAll();
+                    }
+                }
+            ]
+        });
+    }
+
+    function renderWorkers() {
+        const box = $('workersList');
+        if (!state.workers.length) {
+            box.innerHTML = `<p class="hint">${esc(T('no_workers'))}</p>`;
+            return;
+        }
+        const cur = esc(state.project.currency);
+        box.innerHTML = state.workers.map(w => `
+            <div class="worker-row">
+                <div class="worker-info">
+                    <strong>${esc(w.name)}</strong>
+                    <small><span class="num">${esc(w.rate)} ${cur}</span> / ${esc(T(w.type))}</small>
+                </div>
+                <div class="row-actions">
+                    <button class="icon-btn" data-action="edit-worker" data-id="${esc(w.id)}" aria-label="${esc(T('edit'))}" title="${esc(T('edit'))}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+                    </button>
+                    <button class="icon-btn del" data-action="delete-worker" data-id="${esc(w.id)}" aria-label="${esc(T('delete'))}" title="${esc(T('delete'))}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                    </button>
+                </div>
+            </div>`).join('');
+    }
+
+    function fillSelect(sel, html, fallback) {
+        const prev = sel.value;
+        sel.innerHTML = html;
+        if (prev && Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
+        else if (fallback != null) sel.value = fallback;
     }
 
     function updateWorkerDropdowns() {
-        const logSelect = document.getElementById('logWorkerSelect');
-        const filterSelect = document.getElementById('filterWorker');
-        const currentFilter = filterSelect.value || 'all';
         const cur = state.project.currency;
-
-        let logHtml = '';
-        let filterHtml = `<option value="all">${esc(translations[state.lang].all_workers)}</option>`;
+        let workerOpts = '';
+        let filterOpts = `<option value="all">${esc(T('all_workers'))}</option>`;
 
         state.workers.forEach(w => {
-            const label = `${w.name} (${w.rate} ${cur} / ${translations[state.lang][w.type]})`;
-            logHtml += `<option value="${esc(w.id)}">${esc(label)}</option>`;
-            filterHtml += `<option value="${esc(w.id)}">${esc(w.name)}</option>`;
+            const label = `${w.name} (${w.rate} ${cur} / ${T(w.type)})`;
+            workerOpts += `<option value="${esc(w.id)}">${esc(label)}</option>`;
+            filterOpts += `<option value="${esc(w.id)}">${esc(w.name)}</option>`;
         });
 
-        logSelect.innerHTML = logHtml;
-        filterSelect.innerHTML = filterHtml;
-        filterSelect.value = currentFilter;
-        if (filterSelect.value !== currentFilter) filterSelect.value = 'all';
+        fillSelect($('logWorkerSelect'), workerOpts);
+        fillSelect($('adjWorker'), workerOpts);
+        fillSelect($('filterWorker'), filterOpts, 'all');
     }
 
+    /* ---------- Shifts ---------- */
+
     function addWorkLog() {
-        const workerId = document.getElementById('logWorkerSelect').value;
-        const start = document.getElementById('startTime').value;
-        const end = document.getElementById('endTime').value;
+        const workerId = $('logWorkerSelect').value;
+        const start = $('startTime').value;
+        const end = $('endTime').value;
         if (!workerId || !start || !end) return;
 
         const diffHours = (new Date(end) - new Date(start)) / (1000 * 60 * 60);
-        if (diffHours <= 0) return;
-        if (!state.workers.some(w => w.id === workerId)) return;
+        if (!(diffHours > 0)) return;
+        const worker = state.workers.find(w => w.id === workerId);
+        if (!worker) return;
 
-        // Earnings are calculated when displayed (see computeRows), so they
-        // always follow the "daily wage counts once per day" rule.
-        state.logs.push({ id: Date.now().toString(), workerId, start, end, hours: diffHours });
+        // The wage is stored with the shift, so later wage changes do not rewrite history
+        state.logs.push({ id: uid(), workerId, start, end, hours: diffHours, type: worker.type, rate: worker.rate });
         saveData();
-        renderLogs();
+        renderReports();
     }
 
     function deleteLog(id) {
         state.logs = state.logs.filter(l => l.id !== id);
         saveData();
-        renderLogs();
+        renderReports();
     }
 
-    function getFilteredLogs() {
-        const filterW = document.getElementById('filterWorker').value;
-        const filterP = document.getElementById('filterPeriod').value;
+    /* ---------- Advances / deductions / bonuses ---------- */
+
+    function addAdjustment() {
+        const workerId = $('adjWorker').value;
+        const kind = KINDS.includes($('adjKind').value) ? $('adjKind').value : 'advance';
+        const amount = parseFloat($('adjAmount').value);
+        const date = $('adjDate').value || todayStr();
+        const note = $('adjNote').value.trim();
+        if (!workerId || !(amount > 0) || !state.workers.some(w => w.id === workerId)) return;
+
+        state.payments.push({ id: uid(), workerId, date, kind, amount, note });
+        $('adjAmount').value = '';
+        $('adjNote').value = '';
+        saveData();
+        renderReports();
+    }
+
+    function deletePayment(id) {
+        state.payments = state.payments.filter(p => p.id !== id);
+        saveData();
+        renderReports();
+    }
+
+    /* ---------- Reports ---------- */
+
+    function inPeriod(dayStr, period) {
+        if (period === 'all') return true;
+        const d = new Date(dayStr + 'T00:00');
         const now = new Date();
         const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-        const weekAgo = new Date(today);
-        weekAgo.setDate(weekAgo.getDate() - 7);
-
-        return state.logs.filter(log => {
-            if (filterW !== 'all' && log.workerId !== filterW) return false;
-            const logDay = new Date(log.start.substring(0, 10) + 'T00:00');
-            if (filterP === 'day' && logDay.getTime() !== today.getTime()) return false;
-            if (filterP === 'week' && logDay < weekAgo) return false;
-            if (filterP === 'month' && (logDay.getMonth() !== now.getMonth() || logDay.getFullYear() !== now.getFullYear())) return false;
-            if (filterP === 'year' && logDay.getFullYear() !== now.getFullYear()) return false;
-            return true;
-        });
+        if (period === 'day') return d.getTime() === today.getTime();
+        if (period === 'week') {
+            const start = new Date(today);
+            start.setDate(start.getDate() - 6);
+            return d >= start;
+        }
+        if (period === 'month') return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+        if (period === 'year') return d.getFullYear() === now.getFullYear();
+        return true;
     }
 
-    // Hourly workers: hours x rate for every shift.
-    // Daily workers: the daily rate is counted ONCE per worker per calendar day
-    // (the date the shift starts), however many shifts are logged that day.
+    // Hourly shifts: hours x rate. Daily shifts: the daily rate is counted ONCE per
+    // worker per calendar day (the day the shift starts), however many shifts are logged.
     function computeRows(logs) {
         const sorted = logs.slice().sort((a, b) => a.start.localeCompare(b.start));
-        const seen = new Set();
+        const dailySeen = new Set();
         const rows = [];
 
         sorted.forEach(log => {
             const worker = state.workers.find(w => w.id === log.workerId);
             if (!worker) return;
+            const type = log.type || worker.type;
+            const rate = log.rate != null ? log.rate : worker.rate;
 
-            const key = worker.id + '|' + log.start.substring(0, 10);
-            const firstOfDay = !seen.has(key);
-            seen.add(key);
-
-            const earned = worker.type === 'daily'
-                ? (firstOfDay ? worker.rate : 0)
-                : log.hours * worker.rate;
-
-            rows.push({ log, worker, earned, countedDay: worker.type === 'daily' && !firstOfDay });
+            let earned, countedDay = false;
+            if (type === 'daily') {
+                const key = worker.id + '|' + log.start.substring(0, 10);
+                if (dailySeen.has(key)) { earned = 0; countedDay = true; }
+                else { earned = rate; dailySeen.add(key); }
+            } else {
+                earned = log.hours * rate;
+            }
+            rows.push({ log, worker, earned, countedDay });
         });
-
-        return { rows, days: seen.size };
+        return rows;
     }
 
-    function renderLogs() {
-        const tbody = document.getElementById('logsTableBody');
-        const cur = esc(state.project.currency);
-        const { rows, days } = computeRows(getFilteredLogs());
+    function computeReport() {
+        const fw = $('filterWorker').value || 'all';
+        const fp = $('filterPeriod').value || 'all';
 
-        let totalHours = 0, totalWage = 0;
-        let html = '';
+        const logs = state.logs.filter(l => (fw === 'all' || l.workerId === fw) && inPeriod(l.start.substring(0, 10), fp));
+        const pays = state.payments
+            .filter(p => (fw === 'all' || p.workerId === fw) && inPeriod(p.date, fp) && state.workers.some(w => w.id === p.workerId))
+            .sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
+        const rows = computeRows(logs);
 
-        rows.forEach(({ log, worker, earned, countedDay }) => {
-            totalHours += log.hours;
-            totalWage += earned;
+        const map = new Map();
+        const slot = id => {
+            if (!map.has(id)) map.set(id, { days: new Set(), hours: 0, wages: 0, advance: 0, deduction: 0, bonus: 0 });
+            return map.get(id);
+        };
+        rows.forEach(r => {
+            const s = slot(r.worker.id);
+            s.hours += r.log.hours;
+            s.wages += r.earned;
+            s.days.add(r.log.start.substring(0, 10));
+        });
+        pays.forEach(p => { slot(p.workerId)[p.kind] += p.amount; });
 
-            html += `
-                <tr>
-                    <td>${esc(worker.name)}</td>
-                    <td>${esc(log.start.replace('T', ' '))}</td>
-                    <td>${esc(log.end.replace('T', ' '))}</td>
-                    <td>${log.hours.toFixed(2)}</td>
-                    <td>${countedDay ? '—' : earned.toFixed(2) + ' ' + cur}</td>
-                    <td><button class="danger" onclick="deleteLog('${esc(log.id)}')">X</button></td>
-                </tr>
-            `;
+        const per = state.workers.filter(w => map.has(w.id)).map(w => {
+            const s = map.get(w.id);
+            return {
+                worker: w, days: s.days.size, hours: s.hours, wages: s.wages,
+                bonus: s.bonus, advance: s.advance, deduction: s.deduction,
+                remaining: s.wages + s.bonus - s.advance - s.deduction
+            };
         });
 
-        tbody.innerHTML = html;
-        document.getElementById('sumHours').textContent = totalHours.toFixed(1);
-        document.getElementById('sumDays').textContent = days;
-        document.getElementById('sumWage').textContent = `${totalWage.toFixed(2)} ${state.project.currency}`;
+        const totals = per.reduce((a, p) => ({
+            days: a.days + p.days, hours: a.hours + p.hours, wages: a.wages + p.wages,
+            bonus: a.bonus + p.bonus, advance: a.advance + p.advance, deduction: a.deduction + p.deduction,
+            remaining: a.remaining + p.remaining
+        }), { days: 0, hours: 0, wages: 0, bonus: 0, advance: 0, deduction: 0, remaining: 0 });
+
+        return { rows, pays, per, totals };
+    }
+
+    function signClass(n) { return n > 0 ? 'pos' : n < 0 ? 'neg' : ''; }
+
+    function renderReports() {
+        const cur = esc(state.project.currency);
+        const rep = computeReport();
+
+        // Shifts table
+        $('logsTableBody').innerHTML = rep.rows.map(({ log, worker, earned, countedDay }) => `
+            <tr>
+                <td>${esc(worker.name)}</td>
+                <td>${esc(log.start.replace('T', ' '))}</td>
+                <td>${esc(log.end.replace('T', ' '))}</td>
+                <td><span class="num">${log.hours.toFixed(2)}</span></td>
+                <td>${countedDay ? '—' : `<span class="num">${fmt(earned)} ${cur}</span>`}</td>
+                <td><button class="danger" data-action="delete-log" data-id="${esc(log.id)}" aria-label="${esc(T('delete'))}">X</button></td>
+            </tr>`).join('');
+
+        // Advances / adjustments table
+        $('paymentsTableBody').innerHTML = rep.pays.map(p => {
+            const worker = state.workers.find(w => w.id === p.workerId);
+            const sign = p.kind === 'bonus' ? 1 : -1;
+            return `
+            <tr>
+                <td>${esc(worker ? worker.name : '')}</td>
+                <td>${esc(p.date)}</td>
+                <td>${esc(T('s_' + p.kind))}</td>
+                <td><span class="num ${sign > 0 ? 'pos' : 'neg'}">${signed(sign * p.amount)} ${cur}</span></td>
+                <td>${esc(p.note)}</td>
+                <td><button class="danger" data-action="delete-payment" data-id="${esc(p.id)}" aria-label="${esc(T('delete'))}">X</button></td>
+            </tr>`;
+        }).join('');
+
+        // Summary tiles
+        const tot = rep.totals;
+        const net = tot.bonus - tot.advance - tot.deduction;
+        $('sumHours').textContent = tot.hours.toFixed(1);
+        $('sumDays').textContent = tot.days;
+        $('sumWage').textContent = money(tot.wages);
+        const adj = $('sumAdj');
+        adj.textContent = `${signed(net)} ${state.project.currency}`;
+        adj.className = signClass(net);
+        const rem = $('sumRemaining');
+        rem.textContent = money(tot.remaining);
+        rem.className = tot.remaining < 0 ? 'neg' : '';
+
+        // Per-worker cards
+        $('workerSummary').innerHTML = rep.per.length ? rep.per.map(p => `
+            <div class="wsum">
+                <div class="wsum-head">
+                    <strong>${esc(p.worker.name)}</strong>
+                    <span class="wsum-rem ${p.remaining < 0 ? 'neg' : ''}">${esc(T('remaining'))}: <span class="num">${money(p.remaining)}</span></span>
+                </div>
+                <div class="wsum-grid">
+                    <div><small>${esc(T('total_days'))}</small><span class="num">${p.days}</span></div>
+                    <div><small>${esc(T('total_hours'))}</small><span class="num">${p.hours.toFixed(1)}</span></div>
+                    <div><small>${esc(T('earned'))}</small><span class="num">${money(p.wages)}</span></div>
+                    <div><small>${esc(T('sum_bonus'))}</small><span class="num ${p.bonus ? 'pos' : ''}">${signed(p.bonus)} ${cur}</span></div>
+                    <div><small>${esc(T('sum_advance'))}</small><span class="num ${p.advance ? 'neg' : ''}">${signed(-p.advance)} ${cur}</span></div>
+                    <div><small>${esc(T('sum_deduction'))}</small><span class="num ${p.deduction ? 'neg' : ''}">${signed(-p.deduction)} ${cur}</span></div>
+                </div>
+            </div>`).join('') : `<p class="hint" style="margin-top:8px">${esc(T('no_data'))}</p>`;
     }
 
     /* ---------- Export ---------- */
 
+    // Stops spreadsheet apps from treating text such as "=1+1" as a formula
+    const safeText = v => {
+        v = String(v == null ? '' : v);
+        return /^[=+\-@\t\r]/.test(v) ? "'" + v : v;
+    };
+
     function buildExportData() {
-        const t = translations[state.lang];
-        const { rows: logRows } = computeRows(getFilteredLogs());
+        const cur = state.project.currency;
+        const rep = computeReport();
         const rows = [];
 
         if (state.project.name || state.project.country) {
-            rows.push([`${t.project_name}: ${state.project.name}`, `${t.country}: ${countryLabel(state.project.country)}`]);
+            rows.push([safeText(`${T('project_name')}: ${state.project.name}`), safeText(`${T('country')}: ${countryLabel(state.project.country)}`)]);
             rows.push([]);
         }
 
-        rows.push([t.worker_name, t.start_time, t.end_time, t.duration, `${t.earned} (${state.project.currency})`]);
-
-        logRows.forEach(({ log, worker, earned }) => {
-            rows.push([
-                worker.name,
-                log.start.replace('T', ' '),
-                log.end.replace('T', ' '),
-                log.hours.toFixed(2),
-                earned.toFixed(2)
-            ]);
+        rows.push([T('worker_name'), T('start_time'), T('end_time'), T('duration'), `${T('earned')} (${cur})`]);
+        rep.rows.forEach(({ log, worker, earned }) => {
+            rows.push([safeText(worker.name), log.start.replace('T', ' '), log.end.replace('T', ' '), log.hours.toFixed(2), fmt(earned)]);
         });
+
+        rows.push([]);
+        rows.push([T('payments_log')]);
+        rows.push([T('worker_name'), T('date'), T('adj_type'), `${T('amount')} (${cur})`, T('note_short')]);
+        rep.pays.forEach(p => {
+            const worker = state.workers.find(w => w.id === p.workerId);
+            const sign = p.kind === 'bonus' ? 1 : -1;
+            rows.push([safeText(worker ? worker.name : ''), p.date, T('s_' + p.kind), fmt(sign * p.amount), safeText(p.note)]);
+        });
+
+        rows.push([]);
+        rows.push([T('summary_by_worker')]);
+        rows.push([T('worker_name'), T('total_days'), T('total_hours'), `${T('earned')} (${cur})`,
+            T('sum_bonus'), T('sum_advance'), T('sum_deduction'), `${T('remaining')} (${cur})`]);
+        rep.per.forEach(p => {
+            rows.push([safeText(p.worker.name), p.days, p.hours.toFixed(2), fmt(p.wages), fmt(p.bonus), fmt(-p.advance), fmt(-p.deduction), fmt(p.remaining)]);
+        });
+        const t = rep.totals;
+        rows.push([T('all_workers'), t.days, t.hours.toFixed(2), fmt(t.wages), fmt(t.bonus), fmt(-t.advance), fmt(-t.deduction), fmt(t.remaining)]);
         return rows;
     }
 
@@ -989,18 +1616,17 @@
         const blob = new Blob(["﻿" + csvContent], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
-        const fileName = (state.project.name || "wages_report") + "_" + new Date().toISOString().slice(0, 10) + ".csv";
+        const base = (state.project.name || "wages_report").replace(/[\\/:*?"<>|]+/g, '_');
         link.setAttribute("href", url);
-        link.setAttribute("download", fileName);
+        link.setAttribute("download", base + "_" + new Date().toISOString().slice(0, 10) + ".csv");
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
     }
 
     function copyForNumbers() {
-        const rows = buildExportData();
-        const tsvContent = rows.map(e => e.join("\t")).join("\n");
-        const done = () => notify(translations[state.lang].copied_msg);
+        const tsvContent = buildExportData().map(e => e.map(c => String(c).replace(/[\t\r\n]+/g, ' ')).join("\t")).join("\n");
+        const done = () => notify(T('copied_msg'));
 
         const fallback = () => {
             const ta = document.createElement('textarea');
@@ -1020,50 +1646,89 @@
         }
     }
 
-    /* ---------- Reset (two confirmations) ---------- */
+    /* ---------- Modal ---------- */
 
-    function showModal({ title, text, okLabel, onOk }) {
-        const t = translations[state.lang];
-        const modal = document.getElementById('modal');
-        document.getElementById('modalTitle').textContent = title;
-        document.getElementById('modalText').textContent = text;
-        document.getElementById('modalCancel').textContent = t.cancel;
-        const ok = document.getElementById('modalOk');
-        ok.textContent = okLabel;
-        ok.onclick = () => { hideModal(); onOk(); };
-        document.getElementById('modalCancel').onclick = hideModal;
-        modal.hidden = false;
+    function showModal({ title, text, buttons, danger }) {
+        const h = $('modalTitle');
+        h.textContent = title;
+        h.className = danger ? 'danger-title' : '';
+        $('modalText').textContent = text;
+        const box = $('modalActions');
+        box.innerHTML = '';
+        box.style.gridTemplateColumns = buttons.length === 2 ? '1fr 1fr' : '1fr';
+        buttons.forEach(b => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = b.cls || '';
+            btn.textContent = b.label;
+            btn.addEventListener('click', () => { hideModal(); if (b.onClick) b.onClick(); });
+            box.appendChild(btn);
+        });
+        $('modal').hidden = false;
     }
 
     function hideModal() {
-        document.getElementById('modal').hidden = true;
+        $('modal').hidden = true;
     }
 
+    /* ---------- Reset (two confirmations) ---------- */
+
     function startReset() {
-        const t = translations[state.lang];
         showModal({
-            title: t.warn_title,
-            text: t.warn_text,
-            okLabel: t.warn_continue,
-            onOk: () => showModal({
-                title: t.confirm_title,
-                text: t.confirm_text,
-                okLabel: t.confirm_yes,
-                onOk: resetApp
-            })
+            title: T('warn_title'), text: T('warn_text'), danger: true,
+            buttons: [
+                { label: T('cancel'), cls: 'btn-ghost' },
+                {
+                    label: T('warn_continue'), cls: 'btn-reset',
+                    onClick: () => showModal({
+                        title: T('confirm_title'), text: T('confirm_text'), danger: true,
+                        buttons: [
+                            { label: T('cancel'), cls: 'btn-ghost' },
+                            { label: T('confirm_yes'), cls: 'btn-reset', onClick: resetApp }
+                        ]
+                    })
+                }
+            ]
         });
     }
 
-    function resetApp() {
-        localStorage.removeItem(STORAGE_KEY);
+    async function resetApp() {
+        resetting = true;
+        clearTimeout(syncTimer);
+        // Let a sync that is already running finish so it cannot re-create the cloud copy
+        for (let i = 0; i < 50 && syncing; i++) await new Promise(r => setTimeout(r, 100));
+        try {
+            if (cloud.available()) {
+                const keys = await cloud.call('getKeys');
+                const mine = (keys || []).filter(k => k.startsWith('wd_'));
+                for (let i = 0; i < mine.length; i += 100) await cloud.call('removeItems', mine.slice(i, i + 100));
+            }
+        } catch (e) {
+            resetting = false;
+            notify(T('reset_cloud_fail'));
+            return;
+        }
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* ignore */ }
         location.reload();
     }
 
-    document.addEventListener('keydown', e => {
-        if (e.key === 'Escape') hideModal();
+    /* ---------- Events ---------- */
+
+    document.addEventListener('click', e => {
+        const el = e.target.closest('[data-action]');
+        if (!el) return;
+        const id = el.dataset.id;
+        switch (el.dataset.action) {
+            case 'delete-log': deleteLog(id); break;
+            case 'delete-payment': deletePayment(id); break;
+            case 'edit-worker': startEditWorker(id); break;
+            case 'delete-worker': confirmDeleteWorker(id); break;
+        }
     });
-    document.getElementById('modal').addEventListener('click', e => {
-        if (e.target.id === 'modal') hideModal();
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') hideModal(); });
+    $('modal').addEventListener('click', e => { if (e.target.id === 'modal') hideModal(); });
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') cloudSync();
     });
 
     /* ---------- Init ---------- */
@@ -1073,20 +1738,23 @@
         tg.expand();
     }
 
-    const nameInput = document.getElementById('projectName');
+    const nameInput = $('projectName');
     nameInput.value = state.project.name;
     nameInput.addEventListener('change', () => {
         state.project.name = nameInput.value;
         saveData();
     });
+    $('adjDate').value = todayStr();
 
     // On first visit only, follow the Telegram user's language if supported
     const tgLang = tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code;
-    if (isFirstVisit && ['ar', 'en', 'tr', 'ru'].includes(tgLang)) {
+    if (isFirstVisit && LANGS.includes(tgLang)) {
         state.lang = tgLang;
     }
 
-    changeLanguage(state.lang);
+    syncStatus = cloud.available() ? 'syncing' : 'local';
+    changeLanguage(state.lang, true);
+    cloudSync();
 </script>
 </body>
 </html>
