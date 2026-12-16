@@ -184,6 +184,7 @@
             min-height: 40px;
             margin: 0;
             padding: 0;
+            flex-shrink: 0;
             background: var(--secondary);
         }
         .icon-btn.del { background: var(--danger); }
@@ -208,12 +209,48 @@
         }
         .inline-add input { grid-column: 1 / -1; }
         .inline-add button { margin-top: 0; }
+        .inline-add .check { grid-column: 1 / -1; }
+        .check {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--muted);
+        }
+        .check input { width: 18px; height: 18px; min-height: 0; padding: 0; margin: 0; }
         .danger-zone { border-color: color-mix(in srgb, var(--danger) 45%, var(--border)); }
         .danger-zone h2 { color: var(--danger); }
         .hint { margin: 0; color: var(--muted); font-size: 0.88rem; }
         .num { direction: ltr; unicode-bidi: isolate; display: inline-block; font-variant-numeric: tabular-nums; }
         .pos { color: var(--success); }
         .neg { color: var(--danger); }
+
+        .proj-row { display: flex; gap: 8px; align-items: center; }
+        .proj-row select { flex: 1; min-width: 0; font-weight: 700; }
+        .proj-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-top: 8px;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--bg);
+            cursor: pointer;
+        }
+        .proj-item.active {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 25%, transparent);
+        }
+        .proj-item .pi-info { min-width: 0; }
+        .proj-item strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .proj-item small { color: var(--muted); }
+        .proj-rem { text-align: end; font-weight: 800; color: var(--primary); flex-shrink: 0; }
+        .proj-rem.neg { color: var(--danger); }
+        .proj-rem small { display: block; font-weight: 600; color: var(--muted); }
 
         .worker-row {
             display: flex;
@@ -382,6 +419,31 @@
         </div>
     </header>
 
+    <!-- Projects -->
+    <div class="card">
+        <h2>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+            <span data-i18n="projects">المشاريع</span>
+        </h2>
+        <label for="projectSelect" data-i18n="current_project">المشروع الحالي</label>
+        <div class="proj-row">
+            <select id="projectSelect" onchange="switchProject(this.value)"></select>
+            <button class="icon-btn" onclick="openProjectAdder()" data-i18n-title="new_project" aria-label="New project">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </button>
+            <button class="icon-btn del" id="projectDeleteBtn" onclick="confirmDeleteProject()" data-i18n-title="delete" aria-label="Delete project">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+            </button>
+        </div>
+        <div class="inline-add" id="projectAddRow">
+            <input type="text" id="projectAddInput" maxlength="50" data-i18n-ph="project_name_ph">
+            <label class="check"><input type="checkbox" id="projectCopyWorkers"><span data-i18n="copy_workers">نسخ العمال من المشروع الحالي</span></label>
+            <button type="button" onclick="confirmAdder('project')" data-i18n="add">إضافة</button>
+            <button type="button" class="btn-ghost" onclick="cancelAdder('project')" data-i18n="cancel">إلغاء</button>
+        </div>
+        <div id="projectsOverview"></div>
+    </div>
+
     <!-- Project settings -->
     <div class="card">
         <h2>
@@ -391,7 +453,7 @@
         <div class="grid">
             <div>
                 <label for="projectName" data-i18n="project_name">اسم المشروع</label>
-                <input type="text" id="projectName">
+                <input type="text" id="projectName" maxlength="50">
             </div>
             <div>
                 <label for="projectCountry" data-i18n="country">البلد</label>
@@ -415,6 +477,38 @@
         <button onclick="saveProject()">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
             <span data-i18n="save_project">حفظ بيانات المشروع</span>
+        </button>
+    </div>
+
+    <!-- Overtime -->
+    <div class="card">
+        <h2>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span data-i18n="overtime">الساعات الإضافية</span>
+        </h2>
+        <div class="grid">
+            <div>
+                <label for="otEnabled" data-i18n="ot_status">احتساب الساعات الإضافية</label>
+                <select id="otEnabled" onchange="onOtToggle()">
+                    <option value="off" data-i18n="off">معطّل</option>
+                    <option value="on" data-i18n="on">مفعّل</option>
+                </select>
+            </div>
+        </div>
+        <div class="grid" id="otFields" style="margin-top:14px" hidden>
+            <div>
+                <label for="otAfter" data-i18n="ot_after">الساعات العادية يومياً</label>
+                <input type="number" id="otAfter" min="0.5" max="24" step="any" inputmode="decimal">
+            </div>
+            <div>
+                <label for="otMult" data-i18n="ot_mult">معامل الأجر الإضافي</label>
+                <input type="number" id="otMult" min="1" step="any" inputmode="decimal">
+            </div>
+        </div>
+        <p class="hint" style="margin-top:12px" data-i18n="ot_hint"></p>
+        <button onclick="saveOvertime()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            <span data-i18n="save_ot">حفظ إعدادات الساعات الإضافية</span>
         </button>
     </div>
 
@@ -531,6 +625,7 @@
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
             <span data-i18n="reports">التقارير والفرز</span>
         </h2>
+        <p class="hint" id="reportProject" style="margin:-8px 0 14px"></p>
         <div class="grid">
             <div>
                 <label data-i18n="filter_worker">فرز حسب العامل</label>
@@ -555,6 +650,11 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                 <small data-i18n="total_hours">إجمالي الساعات</small>
                 <span id="sumHours">0</span>
+            </div>
+            <div class="summary-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                <small data-i18n="ot_hours">ساعات إضافية</small>
+                <span id="sumOt">0</span>
             </div>
             <div class="summary-item">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
@@ -601,6 +701,7 @@
                         <th data-i18n="start_time">البدء</th>
                         <th data-i18n="end_time">الانتهاء</th>
                         <th data-i18n="duration">المدة (ساعة)</th>
+                        <th data-i18n="ot_col">إضافي (ساعة)</th>
                         <th data-i18n="earned">المستحق</th>
                         <th></th>
                     </tr>
@@ -666,10 +767,10 @@
             select_country: "— اختر البلد —", add_country_opt: "+ إضافة بلد جديد…", add_currency_opt: "+ إضافة عملة أخرى…",
             country_ph: "اسم البلد", currency_ph: "رمز العملة (مثال: CHF)", add: "إضافة", cancel: "إلغاء",
             danger_zone: "منطقة الخطر",
-            reset_desc: "إعادة التطبيق إلى وضعه الأساسي وحذف كل البيانات: العمال والدوامات والسلف والمشروع والعملات والبلدان المضافة، بما في ذلك النسخة المحفوظة في سحابة تيليغرام.",
+            reset_desc: "إعادة التطبيق إلى وضعه الأساسي وحذف كل البيانات: جميع المشاريع والعمال والدوامات والسلف والعملات والبلدان المضافة، بما في ذلك النسخة المحفوظة في سحابة تيليغرام.",
             reset_app: "إعادة تصفير التطبيق",
             warn_title: "تنبيه: حذف كل البيانات",
-            warn_text: "سيتم حذف جميع العمال وسجلات الدوام والسلف وإعدادات المشروع. هل تريد المتابعة؟",
+            warn_text: "سيتم حذف جميع المشاريع والعمال وسجلات الدوام والسلف. هل تريد المتابعة؟",
             warn_continue: "متابعة",
             confirm_title: "تأكيد نهائي",
             confirm_text: "هل أنت متأكد تماماً؟ لا يمكن التراجع عن هذه الخطوة ولا استرجاع البيانات بعدها.",
@@ -689,7 +790,20 @@
             total_adjust: "السلف والتعديلات", remaining: "المتبقي",
             summary_by_worker: "ملخص كل عامل", shifts_log: "سجل الدوامات", payments_log: "سجل السلف والتعديلات",
             sum_bonus: "مكافآت", sum_advance: "سلف / مدفوعات", sum_deduction: "خصومات", no_data: "لا توجد بيانات للفترة المحددة",
-            sync_syncing: "☁ جارٍ المزامنة…", sync_synced: "☁ متزامن", sync_local: "💾 حفظ محلي", sync_error: "⚠ تعذّرت المزامنة"
+            sync_syncing: "☁ جارٍ المزامنة…", sync_synced: "☁ متزامن", sync_local: "💾 حفظ محلي", sync_error: "⚠ تعذّرت المزامنة",
+            projects: "المشاريع", current_project: "المشروع الحالي", new_project: "مشروع جديد",
+            project_name_ph: "اسم المشروع الجديد", copy_workers: "نسخ العمال من المشروع الحالي",
+            default_project: "مشروع", project_label: "المشروع",
+            delete_project_title: "حذف المشروع",
+            delete_project_text: "سيتم حذف المشروع نهائياً مع كل عماله ودواماته وسلفه. لا يمكن التراجع عن ذلك.",
+            overtime: "الساعات الإضافية", ot_status: "احتساب الساعات الإضافية", off: "معطّل", on: "مفعّل",
+            ot_after: "الساعات العادية يومياً", ot_mult: "معامل الأجر الإضافي",
+            ot_hint: "يسري على العمال بنظام الساعة فقط. تُجمع ساعات العامل في اليوم الواحد، وما زاد عن الساعات العادية يُحتسب بأجر الساعة × المعامل (مثلاً 1.5).",
+            save_ot: "حفظ إعدادات الساعات الإضافية",
+            ot_invalid: "أدخل ساعات عادية بين 0 و24، ومعاملاً لا يقل عن 1.",
+            ot_change_title: "تغيير إعدادات الساعات الإضافية",
+            ot_change_text: "في هذا المشروع دوامات مسجلة سابقاً. على أي دوامات تريد تطبيق الإعدادات الجديدة؟",
+            ot_hours: "ساعات إضافية", ot_col: "إضافي (ساعة)"
         },
         en: {
             app_title: "Worker Wage Tracker", project_settings: "Project Settings", project_name: "Project Name",
@@ -706,10 +820,10 @@
             select_country: "— Select country —", add_country_opt: "+ Add new country…", add_currency_opt: "+ Add other currency…",
             country_ph: "Country name", currency_ph: "Currency code (e.g. CHF)", add: "Add", cancel: "Cancel",
             danger_zone: "Danger Zone",
-            reset_desc: "Reset the app to its initial state and delete all data: workers, shifts, advances, project info, and added currencies and countries, including the copy saved in Telegram cloud.",
+            reset_desc: "Reset the app to its initial state and delete all data: all projects, workers, shifts, advances, and added currencies and countries, including the copy saved in Telegram cloud.",
             reset_app: "Reset App",
             warn_title: "Warning: delete all data",
-            warn_text: "All workers, work logs, advances and project settings will be deleted. Do you want to continue?",
+            warn_text: "All projects, workers, work logs and advances will be deleted. Do you want to continue?",
             warn_continue: "Continue",
             confirm_title: "Final confirmation",
             confirm_text: "Are you absolutely sure? This cannot be undone and the data cannot be recovered.",
@@ -729,7 +843,20 @@
             total_adjust: "Advances & Adjustments", remaining: "Remaining",
             summary_by_worker: "Summary by Worker", shifts_log: "Shifts Log", payments_log: "Advances & Adjustments Log",
             sum_bonus: "Bonuses", sum_advance: "Advances / Paid", sum_deduction: "Deductions", no_data: "No data for the selected period",
-            sync_syncing: "☁ Syncing…", sync_synced: "☁ Synced", sync_local: "💾 Local only", sync_error: "⚠ Sync failed"
+            sync_syncing: "☁ Syncing…", sync_synced: "☁ Synced", sync_local: "💾 Local only", sync_error: "⚠ Sync failed",
+            projects: "Projects", current_project: "Current Project", new_project: "New project",
+            project_name_ph: "New project name", copy_workers: "Copy workers from the current project",
+            default_project: "Project", project_label: "Project",
+            delete_project_title: "Delete project",
+            delete_project_text: "This will permanently delete the project with all its workers, shifts and advances. This cannot be undone.",
+            overtime: "Overtime", ot_status: "Overtime pay", off: "Off", on: "On",
+            ot_after: "Regular hours per day", ot_mult: "Overtime multiplier",
+            ot_hint: "Applies to hourly workers only. A worker's hours are added up per day, and anything beyond the regular hours is paid at the hourly rate × the multiplier (e.g. 1.5).",
+            save_ot: "Save Overtime Settings",
+            ot_invalid: "Enter regular hours between 0 and 24 and a multiplier of at least 1.",
+            ot_change_title: "Overtime settings change",
+            ot_change_text: "This project already has logged shifts. Which shifts should the new overtime settings apply to?",
+            ot_hours: "Overtime hours", ot_col: "Overtime (h)"
         },
         tr: {
             app_title: "İşçi Ücret Takibi", project_settings: "Proje Ayarları", project_name: "Proje Adı",
@@ -746,10 +873,10 @@
             select_country: "— Ülke seçin —", add_country_opt: "+ Yeni ülke ekle…", add_currency_opt: "+ Başka para birimi ekle…",
             country_ph: "Ülke adı", currency_ph: "Para birimi kodu (örn. CHF)", add: "Ekle", cancel: "İptal",
             danger_zone: "Tehlikeli Bölge",
-            reset_desc: "Uygulamayı ilk haline döndürür ve tüm verileri siler: işçiler, vardiyalar, avanslar, proje bilgileri, eklenen para birimleri ve ülkeler; Telegram bulutundaki kopya da dahil.",
+            reset_desc: "Uygulamayı ilk haline döndürür ve tüm verileri siler: tüm projeler, işçiler, vardiyalar, avanslar, eklenen para birimleri ve ülkeler; Telegram bulutundaki kopya da dahil.",
             reset_app: "Uygulamayı Sıfırla",
             warn_title: "Uyarı: tüm veriler silinecek",
-            warn_text: "Tüm işçiler, çalışma kayıtları, avanslar ve proje ayarları silinecek. Devam etmek istiyor musunuz?",
+            warn_text: "Tüm projeler, işçiler, çalışma kayıtları ve avanslar silinecek. Devam etmek istiyor musunuz?",
             warn_continue: "Devam",
             confirm_title: "Son onay",
             confirm_text: "Kesinlikle emin misiniz? Bu işlem geri alınamaz ve veriler kurtarılamaz.",
@@ -769,7 +896,20 @@
             total_adjust: "Avans ve Düzeltmeler", remaining: "Kalan",
             summary_by_worker: "İşçi Bazlı Özet", shifts_log: "Vardiya Kaydı", payments_log: "Avans ve Düzeltme Kaydı",
             sum_bonus: "Primler", sum_advance: "Avans / Ödenen", sum_deduction: "Kesintiler", no_data: "Seçilen dönem için veri yok",
-            sync_syncing: "☁ Eşitleniyor…", sync_synced: "☁ Eşitlendi", sync_local: "💾 Yalnızca yerel", sync_error: "⚠ Eşitleme başarısız"
+            sync_syncing: "☁ Eşitleniyor…", sync_synced: "☁ Eşitlendi", sync_local: "💾 Yalnızca yerel", sync_error: "⚠ Eşitleme başarısız",
+            projects: "Projeler", current_project: "Geçerli Proje", new_project: "Yeni proje",
+            project_name_ph: "Yeni proje adı", copy_workers: "İşçileri mevcut projeden kopyala",
+            default_project: "Proje", project_label: "Proje",
+            delete_project_title: "Projeyi sil",
+            delete_project_text: "Proje; tüm işçileri, vardiyaları ve avanslarıyla birlikte kalıcı olarak silinecek. Bu işlem geri alınamaz.",
+            overtime: "Fazla Mesai", ot_status: "Fazla mesai ücreti", off: "Kapalı", on: "Açık",
+            ot_after: "Günlük normal saat", ot_mult: "Mesai çarpanı",
+            ot_hint: "Yalnızca saatlik işçiler için geçerlidir. İşçinin saatleri gün bazında toplanır; normal saatleri aşan kısım saatlik ücret × çarpan (örn. 1.5) ile ödenir.",
+            save_ot: "Mesai Ayarlarını Kaydet",
+            ot_invalid: "0 ile 24 arasında normal saat ve en az 1 olan bir çarpan girin.",
+            ot_change_title: "Mesai ayarı değişikliği",
+            ot_change_text: "Bu projede kayıtlı vardiyalar var. Yeni mesai ayarları hangi vardiyalara uygulansın?",
+            ot_hours: "Fazla mesai saati", ot_col: "Mesai (saat)"
         },
         ru: {
             app_title: "Учет зарплаты рабочих", project_settings: "Настройки проекта", project_name: "Название проекта",
@@ -786,10 +926,10 @@
             select_country: "— Выберите страну —", add_country_opt: "+ Добавить страну…", add_currency_opt: "+ Добавить другую валюту…",
             country_ph: "Название страны", currency_ph: "Код валюты (напр. CHF)", add: "Добавить", cancel: "Отмена",
             danger_zone: "Опасная зона",
-            reset_desc: "Вернуть приложение в исходное состояние и удалить все данные: рабочих, смены, авансы, данные проекта, добавленные валюты и страны, включая копию в облаке Telegram.",
+            reset_desc: "Вернуть приложение в исходное состояние и удалить все данные: все проекты, рабочих, смены, авансы, добавленные валюты и страны, включая копию в облаке Telegram.",
             reset_app: "Сбросить приложение",
             warn_title: "Внимание: удаление всех данных",
-            warn_text: "Все рабочие, записи смен, авансы и настройки проекта будут удалены. Продолжить?",
+            warn_text: "Все проекты, рабочие, записи смен и авансы будут удалены. Продолжить?",
             warn_continue: "Продолжить",
             confirm_title: "Окончательное подтверждение",
             confirm_text: "Вы абсолютно уверены? Это действие нельзя отменить, данные восстановить не получится.",
@@ -809,7 +949,20 @@
             total_adjust: "Авансы и корректировки", remaining: "Остаток",
             summary_by_worker: "Сводка по рабочим", shifts_log: "Журнал смен", payments_log: "Журнал авансов и корректировок",
             sum_bonus: "Премии", sum_advance: "Авансы / выплаты", sum_deduction: "Удержания", no_data: "Нет данных за выбранный период",
-            sync_syncing: "☁ Синхронизация…", sync_synced: "☁ Синхронизировано", sync_local: "💾 Только локально", sync_error: "⚠ Ошибка синхронизации"
+            sync_syncing: "☁ Синхронизация…", sync_synced: "☁ Синхронизировано", sync_local: "💾 Только локально", sync_error: "⚠ Ошибка синхронизации",
+            projects: "Проекты", current_project: "Текущий проект", new_project: "Новый проект",
+            project_name_ph: "Название нового проекта", copy_workers: "Скопировать рабочих из текущего проекта",
+            default_project: "Проект", project_label: "Проект",
+            delete_project_title: "Удалить проект",
+            delete_project_text: "Проект будет удалён навсегда вместе со всеми рабочими, сменами и авансами. Это нельзя отменить.",
+            overtime: "Сверхурочные", ot_status: "Оплата сверхурочных", off: "Выкл.", on: "Вкл.",
+            ot_after: "Обычных часов в день", ot_mult: "Коэффициент сверхурочных",
+            ot_hint: "Только для почасовых рабочих. Часы рабочего суммируются за день, всё сверх обычных часов оплачивается по ставке × коэффициент (например, 1.5).",
+            save_ot: "Сохранить настройки сверхурочных",
+            ot_invalid: "Введите обычные часы от 0 до 24 и коэффициент не менее 1.",
+            ot_change_title: "Изменение настроек сверхурочных",
+            ot_change_text: "В этом проекте уже есть записанные смены. К каким сменам применить новые настройки?",
+            ot_hours: "Сверхурочные часы", ot_col: "Сверхур. (ч)"
         }
     };
 
@@ -857,6 +1010,7 @@
     const STORAGE_KEY = 'wageApp_data';
     const LANGS = ['ar', 'en', 'tr', 'ru'];
     const KINDS = ['advance', 'deduction', 'bonus'];
+    const DEFAULT_OT = { enabled: false, after: 8, mult: 1.5 };
     const tg = window.Telegram && window.Telegram.WebApp;
 
     const $ = id => document.getElementById(id);
@@ -869,7 +1023,6 @@
     }[ch]));
     const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
     const fmt = n => (Math.round(n * 100) / 100).toFixed(2);
-    const money = n => `${fmt(n)} ${state.project.currency}`;
     const signed = n => (n > 0 ? '+' : n < 0 ? '−' : '') + fmt(Math.abs(n));
 
     function todayStr() {
@@ -887,25 +1040,39 @@
         alert(msg);
     }
 
-    /* ---------- State ---------- */
+    /* ---------- State ----------
+       state = { lang, activeProjectId, customCurrencies, customCountries, updatedAt,
+                 projects: [{ id, name, country, currency, overtime, workers, logs, payments }] }
+       Language and the active project are per-device preferences: they are saved locally
+       and never count as a data change. */
 
     let state = null;
     let editingWorkerId = null;
     let resetting = false;
 
-    function normalizeState(s) {
-        s = (s && typeof s === 'object') ? s : {};
-        const p = (s.project && typeof s.project === 'object') ? s.project : {};
+    function newProject(o) {
+        return Object.assign({
+            id: uid(), name: '', country: '', currency: '$',
+            overtime: Object.assign({}, DEFAULT_OT), workers: [], logs: [], payments: []
+        }, o || {});
+    }
+
+    function normalizeProject(p) {
+        if (!p || typeof p !== 'object') return null;
+        const o = (p.overtime && typeof p.overtime === 'object') ? p.overtime : {};
+        const after = Number(o.after), mult = Number(o.mult);
         const out = {
-            lang: LANGS.includes(s.lang) ? s.lang : 'ar',
-            project: { name: String(p.name || ''), country: String(p.country || ''), currency: String(p.currency || '$') },
-            workers: [], logs: [], payments: [],
-            customCurrencies: Array.isArray(s.customCurrencies) ? s.customCurrencies.map(String) : [],
-            customCountries: Array.isArray(s.customCountries) ? s.customCountries.map(String) : [],
-            updatedAt: Number(s.updatedAt) || 0
+            id: p.id != null ? String(p.id) : uid(),
+            name: String(p.name || ''), country: String(p.country || ''), currency: String(p.currency || '$'),
+            overtime: {
+                enabled: !!o.enabled,
+                after: (after > 0 && after <= 24) ? after : DEFAULT_OT.after,
+                mult: mult >= 1 ? mult : DEFAULT_OT.mult
+            },
+            workers: [], logs: [], payments: []
         };
 
-        (Array.isArray(s.workers) ? s.workers : []).forEach(w => {
+        (Array.isArray(p.workers) ? p.workers : []).forEach(w => {
             if (!w || w.id == null) return;
             out.workers.push({
                 id: String(w.id), name: String(w.name || ''),
@@ -913,34 +1080,65 @@
             });
         });
 
-        (Array.isArray(s.logs) ? s.logs : []).forEach(l => {
+        (Array.isArray(p.logs) ? p.logs : []).forEach(l => {
             if (!l || l.id == null || !l.start || !l.end) return;
             let hours = Number(l.hours);
             if (!isFinite(hours) || hours <= 0) hours = (new Date(l.end) - new Date(l.start)) / 36e5;
             if (!isFinite(hours) || hours <= 0) return;
+            const lo = l.ot && typeof l.ot === 'object' ? l.ot : null;
             out.logs.push({
                 id: String(l.id), workerId: String(l.workerId), start: String(l.start), end: String(l.end), hours,
                 type: l.type ? (l.type === 'daily' ? 'daily' : 'hourly') : null,
-                rate: (l.rate != null && l.rate !== '' && isFinite(Number(l.rate))) ? Number(l.rate) : null
+                rate: (l.rate != null && l.rate !== '' && isFinite(Number(l.rate))) ? Number(l.rate) : null,
+                ot: (lo && Number(lo.after) > 0 && Number(lo.mult) > 0) ? { after: Number(lo.after), mult: Number(lo.mult) } : null
             });
         });
 
-        (Array.isArray(s.payments) ? s.payments : []).forEach(p2 => {
-            if (!p2 || p2.id == null) return;
+        (Array.isArray(p.payments) ? p.payments : []).forEach(a => {
+            if (!a || a.id == null) return;
             out.payments.push({
-                id: String(p2.id), workerId: String(p2.workerId), date: String(p2.date || '').substring(0, 10) || todayStr(),
-                kind: KINDS.includes(p2.kind) ? p2.kind : 'advance', amount: Number(p2.amount) || 0, note: String(p2.note || '')
+                id: String(a.id), workerId: String(a.workerId), date: String(a.date || '').substring(0, 10) || todayStr(),
+                kind: KINDS.includes(a.kind) ? a.kind : 'advance', amount: Number(a.amount) || 0, note: String(a.note || '')
             });
         });
+        return out;
+    }
+
+    function hasData(s) {
+        return s.projects.length > 1 ||
+            s.projects.some(p => p.workers.length || p.logs.length || p.payments.length || p.name || p.country);
+    }
+
+    function normalizeState(s) {
+        s = (s && typeof s === 'object') ? s : {};
+
+        let src = Array.isArray(s.projects) && s.projects.length ? s.projects : null;
+        if (!src) {
+            // Data saved by earlier versions: one project stored at the top level
+            const lp = (s.project && typeof s.project === 'object') ? s.project : {};
+            src = [{ name: lp.name, country: lp.country, currency: lp.currency, workers: s.workers, logs: s.logs, payments: s.payments }];
+        }
+        const projects = src.map(normalizeProject).filter(Boolean);
+        if (!projects.length) projects.push(newProject());
+        const ids = new Set();
+        projects.forEach(p => { while (ids.has(p.id)) p.id = uid(); ids.add(p.id); });
+
+        const out = {
+            lang: LANGS.includes(s.lang) ? s.lang : 'ar',
+            projects,
+            activeProjectId: projects.some(p => p.id === s.activeProjectId) ? s.activeProjectId : projects[0].id,
+            customCurrencies: Array.isArray(s.customCurrencies) ? s.customCurrencies.map(String) : [],
+            customCountries: Array.isArray(s.customCountries) ? s.customCountries.map(String) : [],
+            updatedAt: Number(s.updatedAt) || 0
+        };
 
         // A free-text country saved by an older version becomes a custom country
-        const c = out.project.country;
-        if (c && !COUNTRY_CODES.includes(c) && !out.customCountries.includes(c)) out.customCountries.push(c);
+        projects.forEach(p => {
+            if (p.country && !COUNTRY_CODES.includes(p.country) && !out.customCountries.includes(p.country)) out.customCountries.push(p.country);
+        });
 
         // Data saved before sync existed has no timestamp
-        if (!out.updatedAt && (out.workers.length || out.logs.length || out.payments.length || out.project.name)) {
-            out.updatedAt = Date.now();
-        }
+        if (!out.updatedAt && hasData(out)) out.updatedAt = Date.now();
         return out;
     }
 
@@ -949,11 +1147,15 @@
     const isFirstVisit = !rawLocal;
     state = normalizeState(rawLocal);
 
+    const proj = () => state.projects.find(p => p.id === state.activeProjectId) || state.projects[0];
+    const projLabel = (p, i) => p.name || (T('default_project') + ' ' + (i + 1));
+    const money = n => `${fmt(n)} ${proj().currency}`;
+
     function persistLocal() {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* storage unavailable */ }
     }
 
-    // Every user change goes through here: stamps the time, saves locally, queues a cloud sync.
+    // Every data change goes through here: stamps the time, saves locally, queues a cloud sync.
     function saveData() {
         state.updatedAt = Date.now();
         persistLocal();
@@ -1018,16 +1220,16 @@
         } catch (e) { /* leftovers are harmless and cleaned on the next push */ }
     }
 
-    function hasData(s) {
-        return s.workers.length || s.logs.length || s.payments.length || s.project.name;
-    }
-
     function adoptRemote(remote) {
+        // Language and the open project belong to this device
+        const keepLang = state.lang, keepActive = state.activeProjectId;
         state = normalizeState(remote);
+        state.lang = keepLang;
+        if (state.projects.some(p => p.id === keepActive)) state.activeProjectId = keepActive;
         persistLocal();
-        if (editingWorkerId && !state.workers.some(w => w.id === editingWorkerId)) cancelEditWorker();
-        $('projectName').value = state.project.name;
-        changeLanguage(state.lang, true);
+        if (editingWorkerId && !proj().workers.some(w => w.id === editingWorkerId)) cancelEditWorker();
+        loadProjectFields();
+        changeLanguage(state.lang);
     }
 
     // Newest copy wins: compares the local timestamp with the cloud one.
@@ -1075,7 +1277,7 @@
 
     function populateCountries() {
         const select = $('projectCountry');
-        const current = state.project.country;
+        const current = proj().country;
         const items = COUNTRY_CODES.map(code => ({ value: code, label: regionName(code, state.lang) }))
             .concat(state.customCountries.map(name => ({ value: name, label: name })))
             .sort((a, b) => a.label.localeCompare(b.label, state.lang));
@@ -1093,15 +1295,16 @@
             return;
         }
         closeAdder('country');
-        state.project.country = sel.value; // remembered for next time
+        proj().country = sel.value; // remembered for next time
         saveData();
+        renderProjects();
     }
 
     /* ---------- Currencies ---------- */
 
     function populateCurrencies() {
         const select = $('projectCurrency');
-        const current = state.project.currency;
+        const current = proj().currency;
         const list = CURRENCIES.slice();
 
         state.customCurrencies.forEach(c => {
@@ -1121,12 +1324,12 @@
             return;
         }
         closeAdder('currency');
-        state.project.currency = sel.value || '$';
+        proj().currency = sel.value || '$';
         saveData();
         refreshAll();
     }
 
-    /* ---------- Inline "add new" rows ---------- */
+    /* ---------- Inline "add new" rows (country / currency / project) ---------- */
 
     function openAdder(kind) {
         $(kind + 'AddRow').style.display = 'grid';
@@ -1143,18 +1346,39 @@
     function cancelAdder(kind) {
         closeAdder(kind);
         // Put the select back on the value that is actually saved
-        if (kind === 'country') populateCountries(); else populateCurrencies();
+        if (kind === 'country') populateCountries();
+        else if (kind === 'currency') populateCurrencies();
     }
 
     function confirmAdder(kind) {
         let value = $(kind + 'AddInput').value.trim();
+
+        if (kind === 'project') {
+            const cur = proj();
+            const name = value || `${T('default_project')} ${state.projects.length + 1}`;
+            // A new project starts with the country, currency and overtime rules of the current one
+            const np = newProject({ name, country: cur.country, currency: cur.currency, overtime: Object.assign({}, cur.overtime) });
+            if ($('projectCopyWorkers').checked) {
+                np.workers = cur.workers.map(w => Object.assign({}, w, { id: uid() }));
+            }
+            state.projects.push(np);
+            state.activeProjectId = np.id;
+            closeAdder('project');
+            cancelEditWorker();
+            saveData();
+            loadProjectFields();
+            refreshAll();
+            return;
+        }
+
         if (!value) return;
+        const P = proj();
 
         if (kind === 'currency') {
             if (/^[a-z]{2,5}$/i.test(value)) value = value.toUpperCase();
             const known = CURRENCIES.some(c => c.value === value) || state.customCurrencies.includes(value);
             if (!known) state.customCurrencies.push(value);
-            state.project.currency = value;
+            P.currency = value;
             closeAdder('currency');
             saveData();
             refreshAll();
@@ -1168,10 +1392,11 @@
             } else if (!state.customCountries.includes(value)) {
                 state.customCountries.push(value);
             }
-            state.project.country = value;
+            P.country = value;
             closeAdder('country');
             saveData();
             populateCountries();
+            renderProjects();
         }
     }
 
@@ -1182,7 +1407,7 @@
         el.textContent = T(key);
     }
 
-    function changeLanguage(lang, silent) {
+    function changeLanguage(lang) {
         state.lang = lang;
         document.documentElement.lang = lang;
         document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
@@ -1196,11 +1421,16 @@
             const key = el.getAttribute('data-i18n-ph');
             if (translations[lang][key]) el.placeholder = translations[lang][key];
         });
-        if (silent) persistLocal(); else saveData();
+        document.querySelectorAll('[data-i18n-title]').forEach(el => {
+            const key = el.getAttribute('data-i18n-title');
+            if (translations[lang][key]) { el.title = translations[lang][key]; el.setAttribute('aria-label', translations[lang][key]); }
+        });
+        persistLocal(); // a device preference, not a data change
         refreshAll();
     }
 
     function refreshAll() {
+        renderProjects();
         populateCountries();
         populateCurrencies();
         updateWorkerDropdowns();
@@ -1210,13 +1440,136 @@
         setSyncStatus();
     }
 
-    /* ---------- Project ---------- */
+    /* ---------- Projects ---------- */
+
+    function renderProjects() {
+        const sel = $('projectSelect');
+        sel.innerHTML = state.projects.map((p, i) => `<option value="${esc(p.id)}">${esc(projLabel(p, i))}</option>`).join('');
+        sel.value = state.activeProjectId;
+        $('projectDeleteBtn').hidden = state.projects.length < 2;
+
+        const box = $('projectsOverview');
+        if (state.projects.length < 2) { box.innerHTML = ''; return; }
+        box.innerHTML = state.projects.map((p, i) => {
+            const rem = computeReport(p, 'all', 'all').totals.remaining;
+            const sub = [countryLabel(p.country), `${p.workers.length} ${T('workers_list')}`].filter(Boolean).join(' · ');
+            return `
+            <div class="proj-item ${p.id === state.activeProjectId ? 'active' : ''}" role="button" tabindex="0" data-action="switch-project" data-id="${esc(p.id)}">
+                <div class="pi-info"><strong>${esc(projLabel(p, i))}</strong><small>${esc(sub)}</small></div>
+                <div class="proj-rem ${rem < 0 ? 'neg' : ''}"><small>${esc(T('remaining'))}</small><span class="num">${fmt(rem)} ${esc(p.currency)}</span></div>
+            </div>`;
+        }).join('');
+    }
+
+    function loadProjectFields() {
+        const P = proj();
+        $('projectName').value = P.name;
+        $('otEnabled').value = P.overtime.enabled ? 'on' : 'off';
+        $('otAfter').value = P.overtime.after;
+        $('otMult').value = P.overtime.mult;
+        $('otFields').hidden = !P.overtime.enabled;
+    }
+
+    function switchProject(id) {
+        if (!state.projects.some(p => p.id === id)) return;
+        if (id !== state.activeProjectId) {
+            state.activeProjectId = id;
+            cancelEditWorker();
+            closeAdder('country');
+            closeAdder('currency');
+            closeAdder('project');
+            persistLocal(); // device preference, not a data change
+            loadProjectFields();
+            refreshAll();
+        } else {
+            renderProjects();
+        }
+    }
+
+    function openProjectAdder() {
+        openAdder('project');
+        $('projectCopyWorkers').checked = proj().workers.length > 0;
+    }
+
+    function confirmDeleteProject() {
+        if (state.projects.length < 2) return;
+        const P = proj();
+        showModal({
+            title: `${T('delete_project_title')}: ${projLabel(P, state.projects.indexOf(P))}`,
+            text: T('delete_project_text'), danger: true,
+            buttons: [
+                { label: T('cancel'), cls: 'btn-ghost' },
+                {
+                    label: T('delete'), cls: 'btn-reset',
+                    onClick: () => {
+                        state.projects = state.projects.filter(p => p.id !== P.id);
+                        state.activeProjectId = state.projects[0].id;
+                        cancelEditWorker();
+                        saveData();
+                        loadProjectFields();
+                        refreshAll();
+                    }
+                }
+            ]
+        });
+    }
 
     function saveProject() {
-        state.project.name = $('projectName').value;
+        proj().name = $('projectName').value.trim();
         saveData();
         notify('✓');
         refreshAll();
+    }
+
+    /* ---------- Overtime ---------- */
+
+    function onOtToggle() {
+        $('otFields').hidden = $('otEnabled').value !== 'on';
+    }
+
+    function saveOvertime() {
+        const P = proj();
+        const enabled = $('otEnabled').value === 'on';
+        let after = parseFloat($('otAfter').value);
+        let mult = parseFloat($('otMult').value);
+
+        if (enabled && !(after > 0 && after <= 24 && mult >= 1)) {
+            notify(T('ot_invalid'));
+            return;
+        }
+        if (!enabled) { after = P.overtime.after; mult = P.overtime.mult; } // remember the old values
+
+        const changed = enabled !== P.overtime.enabled ||
+            (enabled && (after !== P.overtime.after || mult !== P.overtime.mult));
+
+        // mode 'all' re-prices existing shifts; 'future' leaves them as they were logged
+        const apply = mode => {
+            P.overtime = { enabled, after, mult };
+            if (mode === 'all') {
+                P.logs.forEach(l => {
+                    const worker = P.workers.find(w => w.id === l.workerId);
+                    const type = l.type || (worker && worker.type);
+                    l.ot = (enabled && type === 'hourly') ? { after, mult } : null;
+                });
+            }
+            saveData();
+            loadProjectFields();
+            refreshAll();
+            notify('✓');
+        };
+
+        if (changed && P.logs.length) {
+            showModal({
+                title: T('ot_change_title'), text: T('ot_change_text'),
+                buttons: [
+                    { label: T('only_future'), onClick: () => apply('future') },
+                    { label: T('apply_all'), cls: 'btn-excel', onClick: () => apply('all') },
+                    { label: T('cancel'), cls: 'btn-ghost' }
+                ]
+            });
+        } else {
+            apply('future');
+        }
     }
 
     /* ---------- Workers ---------- */
@@ -1235,7 +1588,7 @@
     }
 
     function startEditWorker(id) {
-        const w = state.workers.find(x => x.id === id);
+        const w = proj().workers.find(x => x.id === id);
         if (!w) return;
         editingWorkerId = id;
         $('workerName').value = w.name;
@@ -1253,32 +1606,37 @@
     }
 
     function submitWorker() {
+        const P = proj();
         const name = $('workerName').value.trim();
         const type = $('wageType').value === 'daily' ? 'daily' : 'hourly';
         const rate = parseFloat($('wageRate').value);
         if (!name || isNaN(rate) || rate < 0) return;
 
         if (!editingWorkerId) {
-            state.workers.push({ id: uid(), name, type, rate });
+            P.workers.push({ id: uid(), name, type, rate });
             clearWorkerForm();
             saveData();
             refreshAll();
             return;
         }
 
-        const w = state.workers.find(x => x.id === editingWorkerId);
+        const w = P.workers.find(x => x.id === editingWorkerId);
         if (!w) { cancelEditWorker(); return; }
 
         const wageChanged = w.type !== type || w.rate !== rate;
-        const hasLogs = state.logs.some(l => l.workerId === w.id);
+        const hasLogs = P.logs.some(l => l.workerId === w.id);
 
-        // mode: 'all' re-prices every shift; 'future' keeps past shifts at the old wage
+        // mode 'all' re-prices every shift; 'future' keeps past shifts at the old wage
         const apply = mode => {
             if (wageChanged && hasLogs) {
-                state.logs.forEach(l => {
+                P.logs.forEach(l => {
                     if (l.workerId !== w.id) return;
-                    if (mode === 'all') { l.type = type; l.rate = rate; }
-                    else if (l.rate == null) { l.type = w.type; l.rate = w.rate; }
+                    if (mode === 'all') {
+                        if (type !== w.type) l.ot = (type === 'hourly' && P.overtime.enabled) ? { after: P.overtime.after, mult: P.overtime.mult } : null;
+                        l.type = type; l.rate = rate;
+                    } else if (l.rate == null) {
+                        l.type = w.type; l.rate = w.rate;
+                    }
                 });
             }
             w.name = name; w.type = type; w.rate = rate;
@@ -1302,7 +1660,8 @@
     }
 
     function confirmDeleteWorker(id) {
-        const w = state.workers.find(x => x.id === id);
+        const P = proj();
+        const w = P.workers.find(x => x.id === id);
         if (!w) return;
         showModal({
             title: T('delete_worker_title') + ': ' + w.name, text: T('delete_worker_text'), danger: true,
@@ -1311,9 +1670,9 @@
                 {
                     label: T('delete'), cls: 'btn-reset',
                     onClick: () => {
-                        state.workers = state.workers.filter(x => x.id !== id);
-                        state.logs = state.logs.filter(l => l.workerId !== id);
-                        state.payments = state.payments.filter(p => p.workerId !== id);
+                        P.workers = P.workers.filter(x => x.id !== id);
+                        P.logs = P.logs.filter(l => l.workerId !== id);
+                        P.payments = P.payments.filter(p => p.workerId !== id);
                         if (editingWorkerId === id) cancelEditWorker();
                         saveData();
                         refreshAll();
@@ -1324,13 +1683,14 @@
     }
 
     function renderWorkers() {
+        const P = proj();
         const box = $('workersList');
-        if (!state.workers.length) {
+        if (!P.workers.length) {
             box.innerHTML = `<p class="hint">${esc(T('no_workers'))}</p>`;
             return;
         }
-        const cur = esc(state.project.currency);
-        box.innerHTML = state.workers.map(w => `
+        const cur = esc(P.currency);
+        box.innerHTML = P.workers.map(w => `
             <div class="worker-row">
                 <div class="worker-info">
                     <strong>${esc(w.name)}</strong>
@@ -1355,12 +1715,12 @@
     }
 
     function updateWorkerDropdowns() {
-        const cur = state.project.currency;
+        const P = proj();
         let workerOpts = '';
         let filterOpts = `<option value="all">${esc(T('all_workers'))}</option>`;
 
-        state.workers.forEach(w => {
-            const label = `${w.name} (${w.rate} ${cur} / ${T(w.type)})`;
+        P.workers.forEach(w => {
+            const label = `${w.name} (${w.rate} ${P.currency} / ${T(w.type)})`;
             workerOpts += `<option value="${esc(w.id)}">${esc(label)}</option>`;
             filterOpts += `<option value="${esc(w.id)}">${esc(w.name)}</option>`;
         });
@@ -1373,6 +1733,7 @@
     /* ---------- Shifts ---------- */
 
     function addWorkLog() {
+        const P = proj();
         const workerId = $('logWorkerSelect').value;
         const start = $('startTime').value;
         const end = $('endTime').value;
@@ -1380,42 +1741,46 @@
 
         const diffHours = (new Date(end) - new Date(start)) / (1000 * 60 * 60);
         if (!(diffHours > 0)) return;
-        const worker = state.workers.find(w => w.id === workerId);
+        const worker = P.workers.find(w => w.id === workerId);
         if (!worker) return;
 
-        // The wage is stored with the shift, so later wage changes do not rewrite history
-        state.logs.push({ id: uid(), workerId, start, end, hours: diffHours, type: worker.type, rate: worker.rate });
+        // The wage and overtime rules are stored with the shift, so later changes do not rewrite history
+        const ot = (worker.type === 'hourly' && P.overtime.enabled) ? { after: P.overtime.after, mult: P.overtime.mult } : null;
+        P.logs.push({ id: uid(), workerId, start, end, hours: diffHours, type: worker.type, rate: worker.rate, ot });
         saveData();
-        renderReports();
+        refreshAll();
     }
 
     function deleteLog(id) {
-        state.logs = state.logs.filter(l => l.id !== id);
+        const P = proj();
+        P.logs = P.logs.filter(l => l.id !== id);
         saveData();
-        renderReports();
+        refreshAll();
     }
 
     /* ---------- Advances / deductions / bonuses ---------- */
 
     function addAdjustment() {
+        const P = proj();
         const workerId = $('adjWorker').value;
         const kind = KINDS.includes($('adjKind').value) ? $('adjKind').value : 'advance';
         const amount = parseFloat($('adjAmount').value);
         const date = $('adjDate').value || todayStr();
         const note = $('adjNote').value.trim();
-        if (!workerId || !(amount > 0) || !state.workers.some(w => w.id === workerId)) return;
+        if (!workerId || !(amount > 0) || !P.workers.some(w => w.id === workerId)) return;
 
-        state.payments.push({ id: uid(), workerId, date, kind, amount, note });
+        P.payments.push({ id: uid(), workerId, date, kind, amount, note });
         $('adjAmount').value = '';
         $('adjNote').value = '';
         saveData();
-        renderReports();
+        refreshAll();
     }
 
     function deletePayment(id) {
-        state.payments = state.payments.filter(p => p.id !== id);
+        const P = proj();
+        P.payments = P.payments.filter(p => p.id !== id);
         saveData();
-        renderReports();
+        refreshAll();
     }
 
     /* ---------- Reports ---------- */
@@ -1436,93 +1801,104 @@
         return true;
     }
 
-    // Hourly shifts: hours x rate. Daily shifts: the daily rate is counted ONCE per
-    // worker per calendar day (the day the shift starts), however many shifts are logged.
-    function computeRows(logs) {
-        const sorted = logs.slice().sort((a, b) => a.start.localeCompare(b.start));
+    // Hourly shifts: hours x rate. With overtime, a worker's hours are added up per calendar
+    // day (the day each shift starts); hours past the regular limit pay rate x multiplier.
+    // Daily shifts: the daily rate is counted ONCE per worker per day, however many shifts.
+    function computeRows(P, logs) {
+        const sorted = logs.slice().sort((a, b) => a.start.localeCompare(b.start) || a.id.localeCompare(b.id));
         const dailySeen = new Set();
+        const hoursDone = new Map();
         const rows = [];
 
         sorted.forEach(log => {
-            const worker = state.workers.find(w => w.id === log.workerId);
+            const worker = P.workers.find(w => w.id === log.workerId);
             if (!worker) return;
             const type = log.type || worker.type;
             const rate = log.rate != null ? log.rate : worker.rate;
+            const key = worker.id + '|' + log.start.substring(0, 10);
 
-            let earned, countedDay = false;
+            let earned = 0, otHours = 0, countedDay = false;
             if (type === 'daily') {
-                const key = worker.id + '|' + log.start.substring(0, 10);
-                if (dailySeen.has(key)) { earned = 0; countedDay = true; }
+                if (dailySeen.has(key)) countedDay = true;
                 else { earned = rate; dailySeen.add(key); }
             } else {
-                earned = log.hours * rate;
+                let regular = log.hours;
+                if (log.ot) {
+                    const done = hoursDone.get(key) || 0;
+                    regular = Math.max(0, Math.min(log.hours, log.ot.after - done));
+                    otHours = log.hours - regular;
+                }
+                hoursDone.set(key, (hoursDone.get(key) || 0) + log.hours);
+                earned = regular * rate + otHours * rate * (log.ot ? log.ot.mult : 1);
             }
-            rows.push({ log, worker, earned, countedDay });
+            rows.push({ log, worker, earned, countedDay, otHours });
         });
         return rows;
     }
 
-    function computeReport() {
-        const fw = $('filterWorker').value || 'all';
-        const fp = $('filterPeriod').value || 'all';
-
-        const logs = state.logs.filter(l => (fw === 'all' || l.workerId === fw) && inPeriod(l.start.substring(0, 10), fp));
-        const pays = state.payments
-            .filter(p => (fw === 'all' || p.workerId === fw) && inPeriod(p.date, fp) && state.workers.some(w => w.id === p.workerId))
+    function computeReport(P, fw, fp) {
+        const logs = P.logs.filter(l => (fw === 'all' || l.workerId === fw) && inPeriod(l.start.substring(0, 10), fp));
+        const pays = P.payments
+            .filter(p => (fw === 'all' || p.workerId === fw) && inPeriod(p.date, fp) && P.workers.some(w => w.id === p.workerId))
             .sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
-        const rows = computeRows(logs);
+        const rows = computeRows(P, logs);
 
         const map = new Map();
         const slot = id => {
-            if (!map.has(id)) map.set(id, { days: new Set(), hours: 0, wages: 0, advance: 0, deduction: 0, bonus: 0 });
+            if (!map.has(id)) map.set(id, { days: new Set(), hours: 0, ot: 0, wages: 0, advance: 0, deduction: 0, bonus: 0 });
             return map.get(id);
         };
         rows.forEach(r => {
             const s = slot(r.worker.id);
             s.hours += r.log.hours;
+            s.ot += r.otHours;
             s.wages += r.earned;
             s.days.add(r.log.start.substring(0, 10));
         });
         pays.forEach(p => { slot(p.workerId)[p.kind] += p.amount; });
 
-        const per = state.workers.filter(w => map.has(w.id)).map(w => {
+        const per = P.workers.filter(w => map.has(w.id)).map(w => {
             const s = map.get(w.id);
             return {
-                worker: w, days: s.days.size, hours: s.hours, wages: s.wages,
+                worker: w, days: s.days.size, hours: s.hours, ot: s.ot, wages: s.wages,
                 bonus: s.bonus, advance: s.advance, deduction: s.deduction,
                 remaining: s.wages + s.bonus - s.advance - s.deduction
             };
         });
 
         const totals = per.reduce((a, p) => ({
-            days: a.days + p.days, hours: a.hours + p.hours, wages: a.wages + p.wages,
+            days: a.days + p.days, hours: a.hours + p.hours, ot: a.ot + p.ot, wages: a.wages + p.wages,
             bonus: a.bonus + p.bonus, advance: a.advance + p.advance, deduction: a.deduction + p.deduction,
             remaining: a.remaining + p.remaining
-        }), { days: 0, hours: 0, wages: 0, bonus: 0, advance: 0, deduction: 0, remaining: 0 });
+        }), { days: 0, hours: 0, ot: 0, wages: 0, bonus: 0, advance: 0, deduction: 0, remaining: 0 });
 
         return { rows, pays, per, totals };
     }
 
-    function signClass(n) { return n > 0 ? 'pos' : n < 0 ? 'neg' : ''; }
+    const getReport = () => computeReport(proj(), $('filterWorker').value || 'all', $('filterPeriod').value || 'all');
+    const signClass = n => n > 0 ? 'pos' : n < 0 ? 'neg' : '';
 
     function renderReports() {
-        const cur = esc(state.project.currency);
-        const rep = computeReport();
+        const P = proj();
+        const cur = esc(P.currency);
+        const rep = getReport();
+        $('reportProject').textContent = `${T('project_label')}: ${projLabel(P, state.projects.indexOf(P))}`;
 
         // Shifts table
-        $('logsTableBody').innerHTML = rep.rows.map(({ log, worker, earned, countedDay }) => `
+        $('logsTableBody').innerHTML = rep.rows.map(({ log, worker, earned, countedDay, otHours }) => `
             <tr>
                 <td>${esc(worker.name)}</td>
                 <td>${esc(log.start.replace('T', ' '))}</td>
                 <td>${esc(log.end.replace('T', ' '))}</td>
                 <td><span class="num">${log.hours.toFixed(2)}</span></td>
+                <td>${otHours > 0.0001 ? `<span class="num">${otHours.toFixed(2)}</span>` : '—'}</td>
                 <td>${countedDay ? '—' : `<span class="num">${fmt(earned)} ${cur}</span>`}</td>
                 <td><button class="danger" data-action="delete-log" data-id="${esc(log.id)}" aria-label="${esc(T('delete'))}">X</button></td>
             </tr>`).join('');
 
         // Advances / adjustments table
         $('paymentsTableBody').innerHTML = rep.pays.map(p => {
-            const worker = state.workers.find(w => w.id === p.workerId);
+            const worker = P.workers.find(w => w.id === p.workerId);
             const sign = p.kind === 'bonus' ? 1 : -1;
             return `
             <tr>
@@ -1539,10 +1915,11 @@
         const tot = rep.totals;
         const net = tot.bonus - tot.advance - tot.deduction;
         $('sumHours').textContent = tot.hours.toFixed(1);
+        $('sumOt').textContent = tot.ot.toFixed(1);
         $('sumDays').textContent = tot.days;
         $('sumWage').textContent = money(tot.wages);
         const adj = $('sumAdj');
-        adj.textContent = `${signed(net)} ${state.project.currency}`;
+        adj.textContent = `${signed(net)} ${P.currency}`;
         adj.className = signClass(net);
         const rem = $('sumRemaining');
         rem.textContent = money(tot.remaining);
@@ -1558,12 +1935,15 @@
                 <div class="wsum-grid">
                     <div><small>${esc(T('total_days'))}</small><span class="num">${p.days}</span></div>
                     <div><small>${esc(T('total_hours'))}</small><span class="num">${p.hours.toFixed(1)}</span></div>
+                    <div><small>${esc(T('ot_hours'))}</small><span class="num">${p.ot.toFixed(1)}</span></div>
                     <div><small>${esc(T('earned'))}</small><span class="num">${money(p.wages)}</span></div>
                     <div><small>${esc(T('sum_bonus'))}</small><span class="num ${p.bonus ? 'pos' : ''}">${signed(p.bonus)} ${cur}</span></div>
                     <div><small>${esc(T('sum_advance'))}</small><span class="num ${p.advance ? 'neg' : ''}">${signed(-p.advance)} ${cur}</span></div>
                     <div><small>${esc(T('sum_deduction'))}</small><span class="num ${p.deduction ? 'neg' : ''}">${signed(-p.deduction)} ${cur}</span></div>
                 </div>
             </div>`).join('') : `<p class="hint" style="margin-top:8px">${esc(T('no_data'))}</p>`;
+
+        renderProjects();
     }
 
     /* ---------- Export ---------- */
@@ -1575,38 +1955,37 @@
     };
 
     function buildExportData() {
-        const cur = state.project.currency;
-        const rep = computeReport();
+        const P = proj();
+        const cur = P.currency;
+        const rep = getReport();
         const rows = [];
 
-        if (state.project.name || state.project.country) {
-            rows.push([safeText(`${T('project_name')}: ${state.project.name}`), safeText(`${T('country')}: ${countryLabel(state.project.country)}`)]);
-            rows.push([]);
-        }
+        rows.push([safeText(`${T('project_name')}: ${projLabel(P, state.projects.indexOf(P))}`), safeText(`${T('country')}: ${countryLabel(P.country)}`)]);
+        rows.push([]);
 
-        rows.push([T('worker_name'), T('start_time'), T('end_time'), T('duration'), `${T('earned')} (${cur})`]);
-        rep.rows.forEach(({ log, worker, earned }) => {
-            rows.push([safeText(worker.name), log.start.replace('T', ' '), log.end.replace('T', ' '), log.hours.toFixed(2), fmt(earned)]);
+        rows.push([T('worker_name'), T('start_time'), T('end_time'), T('duration'), T('ot_col'), `${T('earned')} (${cur})`]);
+        rep.rows.forEach(({ log, worker, earned, otHours }) => {
+            rows.push([safeText(worker.name), log.start.replace('T', ' '), log.end.replace('T', ' '), log.hours.toFixed(2), otHours.toFixed(2), fmt(earned)]);
         });
 
         rows.push([]);
         rows.push([T('payments_log')]);
         rows.push([T('worker_name'), T('date'), T('adj_type'), `${T('amount')} (${cur})`, T('note_short')]);
         rep.pays.forEach(p => {
-            const worker = state.workers.find(w => w.id === p.workerId);
+            const worker = P.workers.find(w => w.id === p.workerId);
             const sign = p.kind === 'bonus' ? 1 : -1;
             rows.push([safeText(worker ? worker.name : ''), p.date, T('s_' + p.kind), fmt(sign * p.amount), safeText(p.note)]);
         });
 
         rows.push([]);
         rows.push([T('summary_by_worker')]);
-        rows.push([T('worker_name'), T('total_days'), T('total_hours'), `${T('earned')} (${cur})`,
+        rows.push([T('worker_name'), T('total_days'), T('total_hours'), T('ot_col'), `${T('earned')} (${cur})`,
             T('sum_bonus'), T('sum_advance'), T('sum_deduction'), `${T('remaining')} (${cur})`]);
         rep.per.forEach(p => {
-            rows.push([safeText(p.worker.name), p.days, p.hours.toFixed(2), fmt(p.wages), fmt(p.bonus), fmt(-p.advance), fmt(-p.deduction), fmt(p.remaining)]);
+            rows.push([safeText(p.worker.name), p.days, p.hours.toFixed(2), p.ot.toFixed(2), fmt(p.wages), fmt(p.bonus), fmt(-p.advance), fmt(-p.deduction), fmt(p.remaining)]);
         });
         const t = rep.totals;
-        rows.push([T('all_workers'), t.days, t.hours.toFixed(2), fmt(t.wages), fmt(t.bonus), fmt(-t.advance), fmt(-t.deduction), fmt(t.remaining)]);
+        rows.push([T('all_workers'), t.days, t.hours.toFixed(2), t.ot.toFixed(2), fmt(t.wages), fmt(t.bonus), fmt(-t.advance), fmt(-t.deduction), fmt(t.remaining)]);
         return rows;
     }
 
@@ -1616,7 +1995,7 @@
         const blob = new Blob(["﻿" + csvContent], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
-        const base = (state.project.name || "wages_report").replace(/[\\/:*?"<>|]+/g, '_');
+        const base = (proj().name || "wages_report").replace(/[\\/:*?"<>|]+/g, '_');
         link.setAttribute("href", url);
         link.setAttribute("download", base + "_" + new Date().toISOString().slice(0, 10) + ".csv");
         document.body.appendChild(link);
@@ -1723,9 +2102,13 @@
             case 'delete-payment': deletePayment(id); break;
             case 'edit-worker': startEditWorker(id); break;
             case 'delete-worker': confirmDeleteWorker(id); break;
+            case 'switch-project': switchProject(id); break;
         }
     });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') hideModal(); });
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') hideModal();
+        if (e.key === 'Enter' && e.target.matches && e.target.matches('[data-action][role="button"]')) e.target.click();
+    });
     $('modal').addEventListener('click', e => { if (e.target.id === 'modal') hideModal(); });
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') cloudSync();
@@ -1738,11 +2121,10 @@
         tg.expand();
     }
 
-    const nameInput = $('projectName');
-    nameInput.value = state.project.name;
-    nameInput.addEventListener('change', () => {
-        state.project.name = nameInput.value;
+    $('projectName').addEventListener('change', () => {
+        proj().name = $('projectName').value.trim();
         saveData();
+        refreshAll();
     });
     $('adjDate').value = todayStr();
 
@@ -1753,7 +2135,8 @@
     }
 
     syncStatus = cloud.available() ? 'syncing' : 'local';
-    changeLanguage(state.lang, true);
+    loadProjectFields();
+    changeLanguage(state.lang);
     cloudSync();
 </script>
 </body>
